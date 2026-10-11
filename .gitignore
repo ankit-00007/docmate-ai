@@ -1,0 +1,41 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build files
+node_modules/
+dist/
+dist-ssr/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local files
+.DS_Store
+*.local
+
+# Editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Explicit frontend/backend environment protection
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Never upload installed dependencies
+client/node_modules/
+server/node_modules/
+
+# Local backups
+*.backup

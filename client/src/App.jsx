@@ -1,0 +1,940 @@
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Sparkles,
+  FileText,
+  UploadCloud,
+  BrainCircuit,
+  MessageCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  LoaderCircle,
+  Zap,
+  ShieldCheck,
+  Send,
+  X,
+  Menu,
+  FileCheck2,
+  RotateCcw,
+  LogOut,
+} from "lucide-react";
+import { supabase } from "./supabase";
+import Auth from "./Auth";
+import "./App.css";
+
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5001";
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+const tools = [
+  {
+    id: "summary",
+    title: "Smart Summary",
+    description: "Turn lengthy documents into clear, concise notes.",
+    icon: Sparkles,
+    color: "violet",
+  },
+  {
+    id: "quiz",
+    title: "AI Quiz Maker",
+    description: "Generate questions to test your understanding.",
+    icon: BrainCircuit,
+    color: "cyan",
+  },
+  {
+    id: "ask",
+    title: "Ask your PDF",
+    description: "Ask questions and explore your document.",
+    icon: MessageCircle,
+    color: "pink",
+  },
+];
+
+export default function App() {
+  const [session, setSession] = useState(undefined);
+
+  const [file, setFile] = useState(null);
+  const [documentData, setDocumentData] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [activeTool, setActiveTool] = useState("summary");
+  const [question, setQuestion] = useState("");
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [activePage, setActivePage] = useState("home");
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [historySearch, setHistorySearch] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  const fileInput = useRef(null);
+
+  // Check the existing Supabase session and listen for login/logout.
+  useEffect(() => {
+    let active = true;
+
+    async function loadSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Session error:", error.message);
+        setSession(null);
+        return;
+      }
+
+      setSession(data.session ?? null);
+    }
+
+    loadSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+
+    const revealItems = document.querySelectorAll(".reveal");
+
+    if (!("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    revealItems.forEach((item) => observer.observe(item));
+
+    return () => observer.disconnect();
+  }, [session]);
+
+  function scrollToSection(id) {
+    setMobileMenu(false);
+
+    document.getElementById(id)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+async function loadHistory() {
+  if (!session?.access_token) return;
+
+  setHistoryLoading(true);
+  setHistoryError("");
+
+  try {
+    const response = await fetch(`${API_URL}/api/documents`, {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to load document history.");
+    }
+
+    setHistory(data.documents || []);
+  } catch (err) {
+    setHistoryError(err.message || "Unable to load document history.");
+  } finally {
+    setHistoryLoading(false);
+  }
+}
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setError("");
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      setFile(null);
+      setDocumentData(null);
+      setResult("");
+      setQuestion("");
+    } catch (err) {
+      setError(err.message || "Could not sign out. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  function chooseFile(selectedFile) {
+    if (!selectedFile) return;
+
+    setError("");
+    setResult("");
+
+    if (
+      selectedFile.type !== "application/pdf" &&
+      !selectedFile.name.toLowerCase().endsWith(".pdf")
+    ) {
+      setError("Please select a PDF file.");
+      return;
+    }
+
+    if (selectedFile.size === 0) {
+      setError("This PDF file is empty. Please select another file.");
+      return;
+    }
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      setError("Your PDF exceeds the 50 MB limit. Please choose a smaller file.");
+      return;
+    }
+
+    setFile(selectedFile);
+    setDocumentData(null);
+  }
+
+  async function uploadPDF() {
+    if (!file) {
+      setError("Please choose a PDF file first.");
+      return;
+    }
+
+    setUploading(true);
+    setError("");
+    setResult("");
+
+    try {
+      const formData = new FormData();
+      formData.append("pdf", file);
+
+      const response = await fetch(`${API_URL}/api/upload`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || `Upload failed with status ${response.status}.`
+        );
+      }
+
+      if (!data.id && !data.documentId) {
+        throw new Error(
+          "The server did not return a document ID. Please check your backend."
+        );
+      }
+
+      setDocumentData({
+        ...data,
+        id: data.id || data.documentId,
+      });
+
+      scrollToSection("tools");
+    } catch (err) {
+      setError(
+        err.message ||
+          "Could not connect to DocMate. Check that your backend is running."
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function runAI() {
+    if (!documentData?.id) {
+      setError("Upload a PDF successfully before using an AI tool.");
+      scrollToSection("upload");
+      return;
+    }
+
+    if (activeTool === "ask" && !question.trim()) {
+      setError("Enter a question about your PDF first.");
+      return;
+    }
+
+    setAnalyzing(true);
+    setError("");
+    setResult("");
+
+    try {
+      const response = await fetch(`${API_URL}/api/analyze`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          documentId: documentData.id,
+          action: activeTool,
+          question: question.trim(),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+            "AI analysis failed. Check that your backend implements /api/analyze."
+        );
+      }
+
+      const answer = data.result || data.answer || data.summary;
+
+      if (typeof answer !== "string" || !answer.trim()) {
+        throw new Error("The server returned an empty result.");
+      }
+
+      setResult(answer);
+      scrollToSection("result");
+    } catch (err) {
+      setError(
+        err.message ||
+          "Unable to analyze this document. Please try again."
+      );
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  function resetDocument() {
+    setFile(null);
+    setDocumentData(null);
+    setResult("");
+    setError("");
+    setQuestion("");
+
+    if (fileInput.current) {
+      fileInput.current.value = "";
+    }
+  }
+
+  const fileSizeMB = file
+    ? (file.size / (1024 * 1024)).toFixed(2)
+    : "0";
+
+  // Wait until Supabase finishes checking the session.
+  if (session === undefined) {
+    return (
+      <div className="auth-page">
+        <p>Loading DocMate...</p>
+      </div>
+    );
+  }
+
+  // Show login and registration when the user is signed out.
+  if (!session) {
+    return <Auth onLogin={setSession} />;
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <div className="ambient ambient-three" />
+      <div className="grid-overlay" />
+
+      <header className="topbar">
+        <button
+          className="brand"
+          onClick={() => scrollToSection("home")}
+          aria-label="DocMate home"
+        >
+          <span className="brand-icon">
+            <FileText size={22} />
+            <span className="brand-sparkle">
+              <Sparkles size={11} />
+            </span>
+          </span>
+          <span>
+            doc<span className="brand-accent">mate</span>
+          </span>
+        </button>
+
+        <button
+          className="mobile-menu-button"
+          onClick={() => setMobileMenu(!mobileMenu)}
+          aria-label="Toggle navigation"
+        >
+          {mobileMenu ? <X size={21} /> : <Menu size={21} />}
+        </button>
+
+        <nav className={`nav-links ${mobileMenu ? "nav-open" : ""}`}>
+          <button onClick={() => {setActivePage("history");setMobileMenu(false);loadHistory();
+  }}
+>
+  <FileText size={16} />
+  History
+</button>
+          <button onClick={() => scrollToSection("home")}>Home</button>
+          <button onClick={() => scrollToSection("features")}>
+            Features
+          </button>
+          <button onClick={() => scrollToSection("upload")}>
+            Workspace
+          </button>
+          <button
+            className="nav-cta"
+            onClick={() => scrollToSection("upload")}
+          >
+            Get started <ArrowUpRight size={15} />
+          </button>
+          <button onClick={handleSignOut} disabled={signingOut}>
+            <LogOut size={15} />
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero section-wrap" id="home">
+          <div className="hero-copy reveal">
+            <div className="eyebrow">
+              <span className="live-dot" />
+              YOUR DOCUMENTS, REIMAGINED
+              <Sparkles size={14} />
+            </div>
+
+            <h1>
+              Less reading.
+              <br />
+              <span className="gradient-text">
+                More understanding.
+              </span>
+            </h1>
+
+            <p className="hero-description">
+              Meet your intelligent PDF companion. Summarize complex
+              documents, create quizzes, and discover insights without
+              getting lost in pages.
+            </p>
+
+            <div className="hero-actions">
+              <button
+                className="button-primary"
+                onClick={() => scrollToSection("upload")}
+              >
+                <UploadCloud size={18} />
+                Explore your PDF
+                <ArrowUpRight size={16} />
+              </button>
+
+              <button
+                className="button-secondary"
+                onClick={() => scrollToSection("features")}
+              >
+                Discover features
+              </button>
+            </div>
+
+            <div className="trust-row">
+              <div className="trust-icon">
+                <ShieldCheck size={17} />
+              </div>
+              <span>Simple workflow</span>
+              <span className="trust-separator">·</span>
+              <span>PDFs up to 50 MB</span>
+              <span className="trust-separator">·</span>
+              <span>Made for learning</span>
+            </div>
+          </div>
+
+          <div className="hero-visual reveal">
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
+            <div className="orbit orbit-three" />
+
+            <div className="floating-chip chip-top">
+              <Sparkles size={15} />
+              <span>AI-powered insights</span>
+            </div>
+
+            <div className="document-preview">
+              <div className="document-top">
+                <div className="mini-pdf-icon">
+                  <FileText size={21} />
+                </div>
+
+                <div>
+                  <div className="document-title">Research.pdf</div>
+                  <div className="document-subtitle">
+                    Your smart workspace
+                  </div>
+                </div>
+
+                <span className="document-status">
+                  <span />
+                  READY
+                </span>
+              </div>
+
+              <div className="document-divider" />
+
+              <div className="fake-heading">
+                Your ideas, simplified.
+              </div>
+              <div className="fake-line line-long" />
+              <div className="fake-line line-medium" />
+              <div className="fake-line line-short" />
+
+              <div className="insight-card">
+                <div className="insight-icon">
+                  <BrainCircuit size={19} />
+                </div>
+
+                <div className="insight-content">
+                  <strong>Key insights</strong>
+                  <span>Complex ideas made easier</span>
+                  <div className="insight-progress">
+                    <span />
+                  </div>
+                </div>
+
+                <Sparkles className="insight-star" size={17} />
+              </div>
+
+              <div className="preview-footer">
+                <span>
+                  <CheckCircle2 size={14} /> Organized
+                </span>
+                <span>
+                  <Zap size={14} /> Intelligent workflow
+                </span>
+              </div>
+            </div>
+
+            <div className="floating-chip chip-bottom">
+              <span className="chip-check">
+                <CheckCircle2 size={15} />
+              </span>
+              <span>Ready to understand</span>
+            </div>
+
+            <div className="visual-spark spark-one">✦</div>
+            <div className="visual-spark spark-two">✧</div>
+            <div className="visual-spark spark-three">✦</div>
+          </div>
+        </section>
+
+        <section className="stats-row section-wrap reveal">
+          <div className="stat-item">
+            <span className="stat-icon violet-bg">
+              <FileText size={19} />
+            </span>
+            <div>
+              <strong>One workspace</strong>
+              <span>Your PDF, all in one place</span>
+            </div>
+          </div>
+
+          <div className="stat-item">
+            <span className="stat-icon cyan-bg">
+              <BrainCircuit size={19} />
+            </span>
+            <div>
+              <strong>Smarter studying</strong>
+              <span>Learn with more clarity</span>
+            </div>
+          </div>
+
+          <div className="stat-item">
+            <span className="stat-icon pink-bg">
+              <Zap size={19} />
+            </span>
+            <div>
+              <strong>Less busywork</strong>
+              <span>Focus on what matters</span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="features-section section-wrap"
+          id="features"
+        >
+          <div className="section-heading reveal">
+            <div className="section-kicker">
+              A BETTER WAY TO READ
+            </div>
+            <h2>
+              Meet your new
+              <span className="gradient-text">
+                {" "}study superpower.
+              </span>
+            </h2>
+            <p>
+              Everything you need to turn documents into understanding.
+            </p>
+          </div>
+
+          <div className="feature-grid">
+            {tools.map((tool, index) => {
+              const Icon = tool.icon;
+
+              return (
+                <button
+                  className={`feature-card feature-${tool.color} reveal ${
+                    activeTool === tool.id ? "feature-selected" : ""
+                  }`}
+                  key={tool.id}
+                  onClick={() => {
+                    setActiveTool(tool.id);
+                    setError("");
+                    scrollToSection("tools");
+                  }}
+                  style={{ "--delay": `${index * 120}ms` }}
+                >
+                  <span className="feature-icon">
+                    <Icon size={23} />
+                  </span>
+
+                  <span className="feature-title">{tool.title}</span>
+
+                  <span className="feature-description">
+                    {tool.description}
+                  </span>
+
+                  <span className="feature-link">
+                    Explore tool <ArrowUpRight size={16} />
+                  </span>
+
+                  <span className="feature-glow" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          className="workspace-section section-wrap"
+          id="upload"
+        >
+          <div className="workspace-heading reveal">
+            <div>
+              <div className="section-kicker">
+                YOUR PERSONAL WORKSPACE
+              </div>
+
+              <h2>
+                Let's make your PDF{" "}
+                <span className="gradient-text">work for you.</span>
+              </h2>
+
+              <p>
+                Upload a document up to 50 MB. DocMate will extract
+                its available text for analysis.
+              </p>
+            </div>
+
+            <div className="workspace-badge">
+              <ShieldCheck size={16} /> PDF workspace
+            </div>
+          </div>
+
+          <div
+            className={`upload-panel reveal ${
+              dragging ? "is-dragging" : ""
+            }`}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setDragging(false);
+              }
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              chooseFile(event.dataTransfer.files?.[0]);
+            }}
+          >
+            <div className="upload-decoration upload-decoration-one" />
+            <div className="upload-decoration upload-decoration-two" />
+
+            <div className="upload-icon-wrap">
+              <UploadCloud size={29} />
+              <span className="upload-icon-pulse" />
+            </div>
+
+            <h3>Drop your PDF into the future.</h3>
+
+            <p>
+              Drag and drop your document here, or choose it from
+              your device.
+            </p>
+
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".pdf,application/pdf"
+              hidden
+              onChange={(event) => {
+                chooseFile(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+
+            <button
+              className="button-secondary choose-file-button"
+              onClick={() => fileInput.current?.click()}
+              disabled={uploading}
+            >
+              <FileText size={17} /> Choose PDF file
+            </button>
+
+            <div className="upload-format">
+              <span>PDF FORMAT</span>
+              <span className="format-dot" />
+              <span>MAXIMUM 50 MB</span>
+            </div>
+
+            {file && (
+              <div className="selected-file">
+                <span className="selected-file-icon">
+                  <FileCheck2 size={21} />
+                </span>
+
+                <span className="selected-file-details">
+                  <strong>{file.name}</strong>
+                  <small>{fileSizeMB} MB · PDF document</small>
+                </span>
+
+                <button
+                  className="remove-file"
+                  onClick={resetDocument}
+                  disabled={uploading}
+                  aria-label="Remove selected file"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+            )}
+
+            {documentData && (
+              <div className="upload-success">
+                <CheckCircle2 size={18} />
+                <span>
+                  PDF processed · {documentData.pages ?? "?"} page(s)
+                  {typeof documentData.characters === "number" &&
+                    ` · ${documentData.characters.toLocaleString()} characters extracted`}
+                </span>
+              </div>
+            )}
+
+            <button
+              className="button-primary upload-submit"
+              onClick={uploadPDF}
+              disabled={!file || uploading}
+            >
+              {uploading ? (
+                <>
+                  <LoaderCircle className="spin" size={18} />
+                  Processing PDF...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={18} />
+                  Upload & prepare PDF
+                  <ArrowUpRight size={16} />
+                </>
+              )}
+            </button>
+
+            {error && (
+              <div className="error-message" role="alert">
+                {error}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="tools-section section-wrap" id="tools">
+          <div className="section-heading reveal">
+            <div className="section-kicker">
+              CHOOSE YOUR NEXT MOVE
+            </div>
+
+            <h2>
+              What would you like{" "}
+              <span className="gradient-text">to discover?</span>
+            </h2>
+
+            <p>Choose a tool for your uploaded document.</p>
+          </div>
+
+          <div className="tool-selector reveal">
+            {tools.map((tool) => {
+              const Icon = tool.icon;
+
+              return (
+                <button
+                  key={tool.id}
+                  className={`tool-option ${
+                    activeTool === tool.id ? "tool-active" : ""
+                  }`}
+                  onClick={() => {
+                    setActiveTool(tool.id);
+                    setError("");
+                    setResult("");
+                  }}
+                >
+                  <span className={`tool-option-icon ${tool.color}`}>
+                    <Icon size={20} />
+                  </span>
+
+                  <span className="tool-option-text">
+                    <strong>{tool.title}</strong>
+                    <small>{tool.description}</small>
+                  </span>
+
+                  <span className="tool-radio">
+                    {activeTool === tool.id && <span />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeTool === "ask" && (
+            <div className="question-box reveal visible">
+              <label htmlFor="question">Your question</label>
+
+              <div className="question-input-row">
+                <input
+                  id="question"
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !analyzing) {
+                      runAI();
+                    }
+                  }}
+                  placeholder="What are the main ideas in this document?"
+                />
+
+                <button
+                  onClick={runAI}
+                  disabled={analyzing}
+                  aria-label="Send question"
+                >
+                  <Send size={18} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="generate-row reveal">
+            <div className="generate-hint">
+              <Sparkles size={17} />
+              <span>
+                {documentData
+                  ? `Ready to work with ${documentData.name}`
+                  : "Upload a PDF first to get started"}
+              </span>
+            </div>
+
+            <button
+              className="button-primary generate-button"
+              onClick={runAI}
+              disabled={analyzing || !documentData}
+            >
+              {analyzing ? (
+                <>
+                  <LoaderCircle size={18} className="spin" />
+                  Working...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={18} />
+                  Generate insights
+                  <ArrowUpRight size={16} />
+                </>
+              )}
+            </button>
+          </div>
+
+          {error && (
+            <div className="error-message tool-error" role="alert">
+              {error}
+            </div>
+          )}
+        </section>
+
+        {result && (
+          <section className="result-section section-wrap" id="result">
+            <div className="result-card reveal visible">
+              <div className="result-header">
+                <div className="result-heading-icon">
+                  <Sparkles size={21} />
+                </div>
+
+                <div>
+                  <div className="section-kicker">YOUR AI INSIGHTS</div>
+                  <h2>Your results</h2>
+                </div>
+
+                <button
+                  className="reset-button"
+                  onClick={() => setResult("")}
+                >
+                  <RotateCcw size={15} /> Clear
+                </button>
+              </div>
+
+              <div className="result-content">{result}</div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="footer">
+        <button
+          className="brand footer-brand"
+          onClick={() => scrollToSection("home")}
+        >
+          <span className="brand-icon">
+            <FileText size={19} />
+          </span>
+          <span>
+            doc<span className="brand-accent">mate</span>
+          </span>
+        </button>
+
+        <p>Make every page count.</p>
+
+        <span className="footer-status">
+          <span /> Built for curious minds
+        </span>
+      </footer>
+    </div>
+  );
+}
