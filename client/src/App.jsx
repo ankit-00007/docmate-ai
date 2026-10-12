@@ -27,7 +27,8 @@ const API_URL = (import.meta.env.VITE_API_URL || "")
   .replace(/\/+$/, "")
   .replace(/\/api$/, "");
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+// Vercel Functions impose a 4.5 MB request-body limit; keep headroom for multipart overhead.
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 const tools = [
   {
@@ -218,7 +219,7 @@ async function loadHistory() {
     }
 
     if (selectedFile.size > MAX_FILE_SIZE) {
-      setError("Your PDF exceeds the 50 MB limit. Please choose a smaller file.");
+      setError("Your PDF exceeds the 4 MB limit on this deployment. Please choose a smaller file.");
       return;
     }
 
@@ -471,7 +472,7 @@ async function loadHistory() {
               </div>
               <span>Simple workflow</span>
               <span className="trust-separator">·</span>
-              <span>PDFs up to 50 MB</span>
+              <span>PDFs up to 4 MB</span>
               <span className="trust-separator">·</span>
               <span>Made for learning</span>
             </div>
@@ -659,7 +660,7 @@ async function loadHistory() {
               </h2>
 
               <p>
-                Upload a document up to 50 MB. DocMate will extract
+                Upload a document up to 4 MB on this deployment. DocMate will extract
                 its available text for analysis.
               </p>
             </div>
@@ -725,7 +726,7 @@ async function loadHistory() {
             <div className="upload-format">
               <span>PDF FORMAT</span>
               <span className="format-dot" />
-              <span>MAXIMUM 50 MB</span>
+              <span>MAXIMUM 4 MB</span>
             </div>
 
             {file && (
