@@ -28,32 +28,30 @@ app.use(express.json({ limit: "1mb" }));
 
 // ---------- SUPABASE AUTHENTICATION ----------
 
-if (
-  !process.env.SUPABASE_URL ||
-  !process.env.SUPABASE_PUBLISHABLE_KEY
-) {
-  throw new Error(
-    "Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY in server/.env"
-  );
-}
-
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_PUBLISHABLE_KEY
+const hasSupabaseAuthConfig = Boolean(
+  process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY
+);
+const hasSupabaseStorageConfig = Boolean(
+  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-const storageSupabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
+const supabase = hasSupabaseAuthConfig
+  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
+const storageSupabase = hasSupabaseStorageConfig
+  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+  : null;
 async function requireAuth(req, res, next) {
   try {
+    if (!supabase) {
+      return res.status(503).json({
+        error: "Authentication is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.",
+      });
+    }
+
     const authorization = req.headers.authorization || "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
 
@@ -500,6 +498,10 @@ app.use((err, req, res, next) => {
 
 // ---------- START SERVER ----------
 
-app.listen(PORT, () => {
-  console.log(`DocMate API running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`DocMate API running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
