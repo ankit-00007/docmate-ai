@@ -120,7 +120,7 @@ const aiLimiter = rateLimit({
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 50 * 1024 * 1024,
+    fileSize: 4 * 1024 * 1024,
     files: 1,
   },
 });
@@ -513,7 +513,7 @@ app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(413).json({
-        error: "PDF is too large. Maximum upload size is 50 MB.",
+        error: "PDF is too large. Maximum upload size is 4 MB on Vercel.",
       });
     }
 
