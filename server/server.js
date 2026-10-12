@@ -40,19 +40,20 @@ app.use(express.json({ limit: "1mb" }));
 
 // ---------- SUPABASE AUTHENTICATION ----------
 
-const hasSupabaseAuthConfig = Boolean(
-  process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY
-);
-const hasSupabaseStorageConfig = Boolean(
-  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabasePublishableKey =
+  process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const hasSupabaseAuthConfig = Boolean(supabaseUrl && supabasePublishableKey);
+const hasSupabaseStorageConfig = Boolean(supabaseUrl && supabaseServiceRoleKey);
 
 const supabase = hasSupabaseAuthConfig
-  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY)
+  ? createClient(supabaseUrl, supabasePublishableKey)
   : null;
 
 const storageSupabase = hasSupabaseStorageConfig
-  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  ? createClient(supabaseUrl, supabaseServiceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     })
   : null;
@@ -132,9 +133,17 @@ const MAX_DOCUMENT_TEXT_CHARS = 500_000;
 // ---------- HEALTH CHECK ----------
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    message: "DocMate backend is running!",
+  const missing = [];
+  if (!hasSupabaseAuthConfig) missing.push("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY)");
+  if (!hasSupabaseStorageConfig) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+
+  res.status(missing.length ? 503 : 200).json({
+    status: missing.length ? "configuration_required" : "ok",
+    message: missing.length
+      ? "DocMate API is running, but required environment variables are missing."
+      : "DocMate API is ready.",
+    missing,
+    aiConfigured: Boolean(process.env.GROQ_API_KEY),
   });
 });
 
@@ -195,6 +204,12 @@ app.post(
         return res.status(422).json({
           error:
             "No readable text found. This PDF may be scanned and require OCR.",
+        });
+      }
+
+      if (!storageSupabase) {
+        return res.status(503).json({
+          error: "PDF storage is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the server environment.",
         });
       }
 
@@ -265,6 +280,12 @@ console.log("Document history saved successfully:", id);
 // ---------- DOCUMENT HISTORY ----------
 
 app.get("/api/documents", requireAuth, async (req, res) => {
+  if (!storageSupabase) {
+    return res.status(503).json({
+      error: "Document history is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the server environment.",
+    });
+  }
+
   try {
     const { data, error } = await storageSupabase
       .from("documents")
@@ -335,6 +356,12 @@ app.post(
       let doc = documents.get(documentId);
 
 if (!doc || doc.userId !== req.user.id) {
+  if (!storageSupabase) {
+    return res.status(503).json({
+      error: "PDF storage is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the server environment.",
+    });
+  }
+
   const storagePath = `${req.user.id}/${documentId}.pdf`;
 
   const { data: file, error: downloadError } =
