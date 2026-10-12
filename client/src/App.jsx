@@ -22,8 +22,10 @@ import { supabase } from "./supabase";
 import Auth from "./Auth";
 import "./App.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "";
+// Accept either a backend origin or a base URL that already ends in /api.
+const API_URL = (import.meta.env.VITE_API_URL || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -142,6 +144,7 @@ export default function App() {
 
   function scrollToSection(id) {
     setMobileMenu(false);
+    if (id !== "history") setActivePage("home");
 
     document.getElementById(id)?.scrollIntoView({
       behavior: "smooth",
