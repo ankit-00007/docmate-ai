@@ -1801,3 +1801,110 @@ button:disabled {
     padding: 27px 20px;
   }
 }
+
+
+/* Document history */
+.history-section {
+  padding-top: 72px;
+  padding-bottom: 84px;
+  min-height: 52vh;
+}
+.history-controls {
+  display: flex;
+  gap: 12px;
+  max-width: 760px;
+  margin: 28px auto 24px;
+}
+.history-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .88);
+  color: var(--ink);
+  font-size: 14px;
+}
+.history-message {
+  padding: 22px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  margin: 20px auto 0;
+  padding: 42px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--glass);
+  color: var(--muted);
+  text-align: center;
+}
+.history-empty > svg,
+.history-file-icon {
+  color: var(--purple);
+}
+.history-empty strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+.history-empty p {
+  font-size: 13px;
+}
+.history-empty .button-primary {
+  margin-top: 8px;
+}
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.history-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+}
+.history-file-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(121, 101, 232, .1);
+}
+.history-card-body {
+  min-width: 0;
+}
+.history-card-body strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+}
+.history-card-body p,
+.history-card-body small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (max-width: 680px) {
+  .history-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+}
