@@ -127,7 +127,6 @@ const upload = multer({
 
 const documents = new Map();
 
-const MAX_STORED_DOCUMENTS = 20;
 const MAX_DOCUMENT_TEXT_CHARS = 500_000;
 
 // ---------- HEALTH CHECK ----------
@@ -173,13 +172,6 @@ app.post(
       if (!isPdfName || !hasPdfSignature) {
         return res.status(400).json({
           error: "The uploaded file is not a valid PDF.",
-        });
-      }
-
-      if (documents.size >= MAX_STORED_DOCUMENTS) {
-        return res.status(429).json({
-          error:
-            "The server is busy processing documents. Please restart it or try again later.",
         });
       }
 
