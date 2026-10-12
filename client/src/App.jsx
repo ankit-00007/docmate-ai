@@ -23,7 +23,7 @@ import Auth from "./Auth";
 import "./App.css";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "/api";
+  import.meta.env.VITE_API_URL || "";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
