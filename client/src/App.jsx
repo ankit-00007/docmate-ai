@@ -106,6 +106,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (activePage !== "history") return;
+    document.getElementById("history")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [activePage]);
+
+  useEffect(() => {
     if (!session) return;
 
     const revealItems = document.querySelectorAll(".reveal");
@@ -393,7 +401,7 @@ async function loadHistory() {
   <FileText size={16} />
   History
 </button>
-          <button onClick={() => scrollToSection("home")}>Home</button>
+          <button onClick={() => { setActivePage("home"); scrollToSection("home"); }}>Home</button>
           <button onClick={() => scrollToSection("features")}>
             Features
           </button>
@@ -915,6 +923,67 @@ async function loadHistory() {
           </section>
         )}
       </main>
+
+      {activePage === "history" && (
+        <section className="history-section section-wrap" id="history">
+          <div className="section-heading">
+            <div className="section-kicker">YOUR WORKSPACE</div>
+            <h2>Document history</h2>
+            <p>Previously uploaded PDFs saved to your account.</p>
+          </div>
+
+          <div className="history-controls">
+            <input
+              type="search"
+              value={historySearch}
+              onChange={(event) => setHistorySearch(event.target.value)}
+              placeholder="Search your documents..."
+              aria-label="Search document history"
+            />
+            <button
+              className="button-secondary"
+              onClick={loadHistory}
+              disabled={historyLoading}
+            >
+              {historyLoading ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
+
+          {historyLoading && <p className="history-message">Loading your documents...</p>}
+          {historyError && <div className="error-message" role="alert">{historyError}</div>}
+
+          {!historyLoading && !historyError && history.length === 0 && (
+            <div className="history-empty">
+              <FileText size={28} />
+              <strong>No saved documents yet</strong>
+              <p>Upload a PDF and it will appear here.</p>
+              <button
+                className="button-primary"
+                onClick={() => { setActivePage("home"); scrollToSection("upload"); }}
+              >
+                Upload a PDF
+              </button>
+            </div>
+          )}
+
+          {history.length > 0 && (
+            <div className="history-grid">
+              {history
+                .filter((item) => (item.name || "").toLowerCase().includes(historySearch.trim().toLowerCase()))
+                .map((item) => (
+                  <article className="history-card" key={item.id}>
+                    <span className="history-file-icon"><FileText size={21} /></span>
+                    <div className="history-card-body">
+                      <strong title={item.name}>{item.name}</strong>
+                      <p>{item.pages ?? "—"} pages · {Number(item.characters || 0).toLocaleString()} characters</p>
+                      <small>{item.created_at ? new Date(item.created_at).toLocaleDateString() : "Saved document"}</small>
+                    </div>
+                  </article>
+                ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <footer className="footer">
         <button
