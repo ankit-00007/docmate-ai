@@ -18,7 +18,19 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+
+      const isLocalDev = /^http:\/\/localhost:517[34]$/.test(origin);
+      const isVercelDeployment = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+      const configuredFrontend = process.env.FRONTEND_URL === origin;
+
+      if (isLocalDev || isVercelDeployment || configuredFrontend) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
