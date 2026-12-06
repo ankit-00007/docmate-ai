@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
+import ResultRenderer from "./ResultRenderer";
 import "./App.css";
 
 // Accept either a backend origin or a base URL that already ends in /api.
@@ -922,7 +923,7 @@ async function loadHistory() {
                 </button>
               </div>
 
-              <div className="result-content">{result}</div>
+              <div className="result-content"><ResultRenderer content={result} /></div>
             </div>
           </section>
         )}
