@@ -74,6 +74,11 @@ export default function App() {
   const [historyError, setHistoryError] = useState("");
   const [historySearch, setHistorySearch] = useState("");
   const [signingOut, setSigningOut] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("docmate-theme") || "warm");
+
+  useEffect(() => {
+    localStorage.setItem("docmate-theme", theme);
+  }, [theme]);
 
   const fileInput = useRef(null);
 
@@ -368,7 +373,7 @@ async function loadHistory() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${theme === "lilac" ? "theme-lilac" : "theme-warm"}`}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <div className="ambient ambient-three" />
@@ -413,6 +418,15 @@ async function loadHistory() {
           </button>
           <button onClick={() => scrollToSection("upload")}>
             Workspace
+          </button>
+          <button
+            className="theme-toggle"
+            onClick={() => setTheme((current) => current === "warm" ? "lilac" : "warm")}
+            aria-label={theme === "warm" ? "Switch to lilac theme" : "Switch to warm theme"}
+            title={theme === "warm" ? "Switch to previous lilac colours" : "Switch to warm colours"}
+          >
+            <span className="theme-toggle-swatch" />
+            {theme === "warm" ? "Lilac theme" : "Warm theme"}
           </button>
           <button
             className="nav-cta"
