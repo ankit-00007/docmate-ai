@@ -414,7 +414,14 @@ if (!doc || doc.userId !== req.user.id) {
           "Create a clear, well-structured summary with key concepts, important facts, and a conclusion.";
       } else if (action === "quiz") {
         task =
-          "Create 10 useful quiz questions based on the document. Include four options per question, identify the correct answer, and provide a short explanation.";
+          "Create exactly 10 useful multiple-choice quiz questions based only on the document. " +
+          "For EVERY question, provide EXACTLY FOUR separate answer choices labelled A, B, C, and D. " +
+          "Never omit, merge, or combine choices. Format the response as a Markdown table with exactly these columns: " +
+          "Question | Options | Correct Answer | Explanation. " +
+          "Inside each Options cell, put each choice on its own line using <br>, in this exact format: " +
+          "A. first choice<br>B. second choice<br>C. third choice<br>D. fourth choice. " +
+          "The Correct Answer cell must contain only the single letter A, B, C, or D. " +
+          "Make the four choices distinct and plausible, and provide a short explanation.";
       } else {
         task =
           `Answer this question using the document: ${question.trim()}. ` +
