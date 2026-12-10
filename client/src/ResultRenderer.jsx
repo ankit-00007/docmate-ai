@@ -44,7 +44,7 @@ function cleanCell(value = "") {
 }
 function parseOptions(raw) {
   const source = cleanCell(raw);
-  const matches = [...source.matchAll(/(?:^|\n)\s*([A-D])\s*[\.\)]\s*/gi)];
+  const matches = [...source.matchAll(/(?:^|[\n\r]|\s)([A-D])\s*[\.\)]\s+/gi)];
   if (matches.length) return matches.map((match, index) => {
     const start = match.index + match[0].length;
     const end = matches[index + 1]?.index ?? source.length;
