@@ -21,6 +21,7 @@ import {
 import { supabase } from "./supabase";
 import Auth from "./Auth";
 import ResultRenderer from "./ResultRenderer";
+import HandCursor from "./HandCursor";
 import "./App.css";
 
 // Accept either a backend origin or a base URL that already ends in /api.
@@ -510,68 +511,11 @@ async function loadHistory() {
             </div>
           </div>
 
-          <div className="hero-visual reveal">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit orbit-three" />
-
+          <div className="hero-visual reveal hand-hero-visual">
+            <HandCursor />
             <div className="floating-chip chip-top">
               <Sparkles size={15} />
               <span>AI-powered insights</span>
-            </div>
-
-            <div className="document-preview">
-              <div className="document-top">
-                <div className="mini-pdf-icon">
-                  <FileText size={21} />
-                </div>
-
-                <div>
-                  <div className="document-title">Research.pdf</div>
-                  <div className="document-subtitle">
-                    Your smart workspace
-                  </div>
-                </div>
-
-                <span className="document-status">
-                  <span />
-                  READY
-                </span>
-              </div>
-
-              <div className="document-divider" />
-
-              <div className="fake-heading">
-                Your ideas, simplified.
-              </div>
-              <div className="fake-line line-long" />
-              <div className="fake-line line-medium" />
-              <div className="fake-line line-short" />
-
-              <div className="insight-card">
-                <div className="insight-icon">
-                  <BrainCircuit size={19} />
-                </div>
-
-                <div className="insight-content">
-                  <strong>Key insights</strong>
-                  <span>Complex ideas made easier</span>
-                  <div className="insight-progress">
-                    <span />
-                  </div>
-                </div>
-
-                <Sparkles className="insight-star" size={17} />
-              </div>
-
-              <div className="preview-footer">
-                <span>
-                  <CheckCircle2 size={14} /> Organized
-                </span>
-                <span>
-                  <Zap size={14} /> Intelligent workflow
-                </span>
-              </div>
             </div>
 
             <div className="floating-chip chip-bottom">
