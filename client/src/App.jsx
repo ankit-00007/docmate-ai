@@ -407,6 +407,7 @@ async function loadHistory() {
   History
 </button>
           <button onClick={() => { setActivePage("home"); scrollToSection("home"); }}>Home</button>
+          <button onClick={() => scrollToSection("about")}>About</button>
           <button onClick={() => scrollToSection("features")}>
             Features
           </button>
@@ -427,7 +428,37 @@ async function loadHistory() {
       </header>
 
       <main>
-        <section className="hero section-wrap" id="home">
+        <section
+          className="hero section-wrap"
+          id="home"
+          onPointerMove={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+            const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+            event.currentTarget.style.setProperty("--pointer-x", x.toFixed(3));
+            event.currentTarget.style.setProperty("--pointer-y", y.toFixed(3));
+          }}
+          onPointerLeave={(event) => {
+            event.currentTarget.style.setProperty("--pointer-x", "0");
+            event.currentTarget.style.setProperty("--pointer-y", "0");
+          }}
+        >
+          <svg className="hero-circuit" viewBox="0 0 1432 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M0 262 H140 V444 H296" /><path d="M0 318 H280 V860" />
+              <path d="M0 500 H86 V452 H1136" /><path d="M0 556 H114 V510 H1300 V564 H1432" />
+              <path d="M0 618 H120" /><path d="M140 606 V556 H1280 V622 H1432" />
+              <path d="M1432 262 H1290 V444 H1136" /><path d="M1432 318 H1152 V860" />
+              <path d="M1340 452 V500 H1432" />
+            </g>
+            <g className="circuit-pulses" fill="none" stroke="#b98a55" strokeWidth="2" strokeLinecap="round">
+              <path d="M0 500 H86 V452 H1136" strokeDasharray="60 1200" />
+              <path d="M0 556 H114 V510 H1300 V564 H1432" strokeDasharray="60 1400" />
+              <path d="M1432 262 H1290 V444 H1136" strokeDasharray="60 900" />
+              <path d="M140 606 V556 H1280 V622 H1432" strokeDasharray="60 1200" />
+            </g>
+          </svg>
+          <div className="hero-asterisk-node" aria-hidden="true">✳</div>
           <div className="hero-copy reveal">
             <div className="eyebrow">
               <span className="live-dot" />
@@ -586,6 +617,20 @@ async function loadHistory() {
               <span>Focus on what matters</span>
             </div>
           </div>
+        </section>
+
+        <section className="docmate-about" id="about">
+          <div className="about-inner">
+            <span className="about-pill"><span>✳</span> ABOUT DOCMATE</span>
+            <h2>DocMate <span className="about-mark"><i>✳</i><i>✳</i><i>✳</i></span> turns every document into a clearer path to understanding.</h2>
+            <p className="about-copy">Read less. Understand more. Turn your PDFs into useful summaries, interactive practice questions and answers that help you learn with confidence.</p>
+            <div className="about-stats">
+              <div><strong>01</strong><span>Upload your PDF</span></div>
+              <div><strong>02</strong><span>Explore AI insights</span></div>
+              <div><strong>03</strong><span>Learn at your pace</span></div>
+            </div>
+          </div>
+          <div className="about-metal" aria-hidden="true"><span>DOCMATE / INTELLIGENT DOCUMENT WORKSPACE</span><b>MAKE EVERY PAGE COUNT.</b></div>
         </section>
 
         <section
