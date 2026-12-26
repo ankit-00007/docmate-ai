@@ -104,6 +104,10 @@ export default function App() {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
   }, [reduceMotion]);
 
+  const lastOmniScrollSound = useRef(0);
+
+  // Original synthesized sci-fi sound design: three distinct stages.
+  // These are Omnitrix-inspired effects, not samples from the Ben 10 soundtrack.
   function playOmniSound(kind = "activate") {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -112,32 +116,52 @@ export default function App() {
       const now = audio.currentTime;
       const master = audio.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.16, now + 0.025);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "activate" ? 0.72 : 0.42));
+      master.gain.exponentialRampToValueAtTime(kind === "transform" ? 0.24 : 0.15, now + 0.025);
       master.connect(audio.destination);
 
-      const notes = kind === "activate"
-        ? [{ f: 180, t: 0, d: 0.16, wave: "sawtooth" }, { f: 420, t: 0.11, d: 0.2, wave: "triangle" }, { f: 760, t: 0.25, d: 0.28, wave: "sine" }]
-        : kind === "select"
-        ? [{ f: 520, t: 0, d: 0.1, wave: "triangle" }, { f: 880, t: 0.07, d: 0.18, wave: "sine" }]
-        : [{ f: 620, t: 0, d: 0.12, wave: "triangle" }, { f: 260, t: 0.09, d: 0.2, wave: "sine" }];
-
-      notes.forEach(({ f, t, d, wave }) => {
+      const tone = ({ frequency, start = 0, duration = 0.2, endFrequency, wave = "sine", volume = 0.45, attack = 0.012 }) => {
         const oscillator = audio.createOscillator();
         const envelope = audio.createGain();
         oscillator.type = wave;
-        oscillator.frequency.setValueAtTime(f, now + t);
-        oscillator.frequency.exponentialRampToValueAtTime(Math.max(80, f * 0.72), now + t + d);
-        envelope.gain.setValueAtTime(0.0001, now + t);
-        envelope.gain.exponentialRampToValueAtTime(0.7, now + t + 0.018);
-        envelope.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+        oscillator.frequency.setValueAtTime(frequency, now + start);
+        if (endFrequency) {
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, endFrequency), now + start + duration);
+        }
+        envelope.gain.setValueAtTime(0.0001, now + start);
+        envelope.gain.exponentialRampToValueAtTime(volume, now + start + attack);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
         oscillator.connect(envelope);
         envelope.connect(master);
-        oscillator.start(now + t);
-        oscillator.stop(now + t + d + 0.02);
-      });
+        oscillator.start(now + start);
+        oscillator.stop(now + start + duration + 0.025);
+      };
 
-      window.setTimeout(() => audio.close().catch(() => {}), 1000);
+      if (kind === "activate") {
+        // Heavy core press, mechanical energy pulse, then the dial powering up.
+        tone({ frequency: 92, start: 0, duration: 0.32, endFrequency: 48, wave: "sine", volume: 0.9 });
+        tone({ frequency: 210, start: 0.035, duration: 0.24, endFrequency: 115, wave: "sawtooth", volume: 0.2 });
+        tone({ frequency: 460, start: 0.22, duration: 0.22, endFrequency: 720, wave: "triangle", volume: 0.38 });
+        tone({ frequency: 920, start: 0.39, duration: 0.2, endFrequency: 1280, wave: "sine", volume: 0.22 });
+        tone({ frequency: 1380, start: 0.57, duration: 0.24, endFrequency: 760, wave: "triangle", volume: 0.18 });
+      } else if (kind === "select") {
+        // A crisp alien-dial tick with a bright, slightly bending confirmation chirp.
+        tone({ frequency: 680, start: 0, duration: 0.075, endFrequency: 390, wave: "square", volume: 0.13, attack: 0.004 });
+        tone({ frequency: 880, start: 0.045, duration: 0.13, endFrequency: 1180, wave: "triangle", volume: 0.3, attack: 0.006 });
+        tone({ frequency: 1320, start: 0.105, duration: 0.16, endFrequency: 990, wave: "sine", volume: 0.18, attack: 0.008 });
+      } else if (kind === "transform") {
+        // A rising transformation charge, low impact, and a bright energy release.
+        tone({ frequency: 68, start: 0, duration: 0.72, endFrequency: 38, wave: "sine", volume: 0.95 });
+        tone({ frequency: 150, start: 0.08, duration: 0.62, endFrequency: 520, wave: "sawtooth", volume: 0.22 });
+        tone({ frequency: 280, start: 0.24, duration: 0.58, endFrequency: 1120, wave: "triangle", volume: 0.25 });
+        tone({ frequency: 740, start: 0.66, duration: 0.34, endFrequency: 1680, wave: "sawtooth", volume: 0.16 });
+        tone({ frequency: 1480, start: 0.82, duration: 0.42, endFrequency: 620, wave: "sine", volume: 0.28 });
+        tone({ frequency: 110, start: 0.86, duration: 0.5, endFrequency: 52, wave: "triangle", volume: 0.7 });
+      }
+
+      const duration = kind === "transform" ? 1.55 : kind === "activate" ? 1.05 : 0.48;
+      master.gain.setValueAtTime(kind === "transform" ? 0.24 : 0.15, now + duration * 0.58);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      window.setTimeout(() => audio.close().catch(() => {}), (duration + 0.2) * 1000);
     } catch (soundError) {
       console.debug("Colour core sound unavailable:", soundError);
     }
@@ -1142,6 +1166,11 @@ async function loadHistory() {
                 const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
                 if (Math.abs(delta) < 2) return;
                 const direction = delta > 0 ? 1 : -1;
+                const tickNow = Date.now();
+                if (tickNow - lastOmniScrollSound.current > 95) {
+                  playOmniSound("select");
+                  lastOmniScrollSound.current = tickNow;
+                }
                 setTheme((current) => {
                   const currentIndex = themeOptions.findIndex((option) => option.id === current);
                   return themeOptions[(currentIndex + direction + themeOptions.length) % themeOptions.length].id;
@@ -1161,7 +1190,7 @@ async function loadHistory() {
                         key={option.id}
                         className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
                         style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
-                        onClick={() => { playOmniSound("select"); setTheme(option.id); setOmniOpen(false); }}
+                        onClick={() => { playOmniSound("transform"); setTheme(option.id); setOmniOpen(false); }}
                         aria-label={`Select ${option.name} theme`}
                         aria-pressed={theme === option.id}
                         title={option.name}
@@ -1177,7 +1206,7 @@ async function loadHistory() {
                 <button
                   type="button"
                   className="omni-center"
-                  onClick={() => { playOmniSound(omniOpen ? "close" : "activate"); setOmniOpen((open) => !open); }}
+                  onClick={() => { if (!omniOpen) playOmniSound("activate"); setOmniOpen((open) => !open); }}
                   aria-expanded={omniOpen}
                   aria-label={omniOpen ? "Close colour selector" : "Open colour selector"}
                 >
@@ -1190,7 +1219,7 @@ async function loadHistory() {
                   <span className="omni-powered"><Sparkles size={11} /> {omniOpen ? "SELECT YOUR COLOUR" : "DOCMATE COLOUR CORE"}</span>
                 </button>
               </div>
-              <div className="omni-theme-caption">{omniOpen ? "The dial is live — scroll over it to cycle through all 9 palettes." : "One tap unlocks nine colour dimensions."}</div>
+              <div className="omni-theme-caption">{omniOpen ? "The dial is live — scroll over it to cycle through all 10 palettes." : "One tap unlocks ten colour dimensions."}</div>
             </div>
           </div>
 
