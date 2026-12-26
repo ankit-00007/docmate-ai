@@ -1091,22 +1091,55 @@ async function loadHistory() {
               <span className="settings-block-icon"><Palette size={19} /></span>
               <div><h3>Appearance</h3><p>Choose a colour palette for your workspace.</p></div>
             </div>
-            <div className="settings-theme-grid">
-              {themeOptions.map((option) => (
-                <button
-                  type="button"
-                  key={option.id}
-                  className={`settings-theme-card ${theme === option.id ? "selected" : ""}`}
-                  onClick={() => setTheme(option.id)}
-                  aria-pressed={theme === option.id}
-                >
-                  <span className="settings-theme-swatches" aria-hidden="true">
-                    {option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
-                  </span>
-                  <span className="settings-theme-copy"><strong>{option.name}</strong><small>{option.description}</small></span>
-                  <span className="settings-theme-check">{theme === option.id ? <CheckCircle2 size={18} /> : null}</span>
-                </button>
-              ))}
+            <div
+              className="omni-selector"
+              role="group"
+              aria-label="Colour palette selector. Scroll to rotate through themes."
+              onWheel={(event) => {
+                event.preventDefault();
+                const direction = event.deltaY > 0 || event.deltaX > 0 ? 1 : -1;
+                setTheme((current) => {
+                  const currentIndex = themeOptions.findIndex((option) => option.id === current);
+                  return themeOptions[(currentIndex + direction + themeOptions.length) % themeOptions.length].id;
+                });
+              }}
+            >
+              <div className="omni-instruction"><span className="omni-scroll-mark">↕</span> SCROLL TO TRANSFORM</div>
+              <div className="omni-watch">
+                <div className="omni-outer-ring" />
+                <div className="omni-inner-ring" />
+                <div className="omni-orbit">
+                  {themeOptions.map((option, index) => {
+                    const angle = index * (360 / themeOptions.length);
+                    return (
+                      <button
+                        type="button"
+                        key={option.id}
+                        className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
+                        style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
+                        onClick={() => setTheme(option.id)}
+                        aria-label={`Select ${option.name} theme`}
+                        aria-pressed={theme === option.id}
+                        title={option.name}
+                      >
+                        <span className="omni-dot-colors">
+                          {option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="omni-center">
+                  <span className="omni-center-label">CURRENT MODE</span>
+                  <div className="omni-current-swatch">
+                    {themeOptions.find((option) => option.id === theme)?.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+                  </div>
+                  <strong>{themeOptions.find((option) => option.id === theme)?.name}</strong>
+                  <small>{themeOptions.find((option) => option.id === theme)?.description}</small>
+                  <span className="omni-powered"><Sparkles size={11} /> DOCMATE COLOUR CORE</span>
+                </div>
+              </div>
+              <div className="omni-theme-caption">Rotate the dial or tap any colour node</div>
             </div>
           </div>
 
