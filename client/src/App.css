@@ -2512,3 +2512,10 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
 @keyframes omni-core-pulse { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.12),inset 0 0 22px color-mix(in srgb,var(--accent) 7%,transparent); } 50% { box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 7%,transparent),0 14px 42px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 0 30px color-mix(in srgb,var(--accent) 14%,transparent); } }
 @keyframes omni-active-ping { 0% { transform:scale(.8); opacity:.85; } 100% { transform:scale(1.55); opacity:0; } }
 @media (prefers-reduced-motion:reduce) { .omni-selector.is-closed .omni-center,.omni-theme-dot.is-active::after { animation:none; } .omni-orbit,.omni-theme-dot,.omni-center { transition:none; } }
+
+
+/* Alien identities for each Omnitrix colour core. */
+.omni-alien-mark { display:flex; align-items:center; justify-content:center; width:27px; height:27px; margin:5px 0 1px; color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border)); border-radius:50%; background:color-mix(in srgb,var(--accent) 12%,var(--card)); box-shadow:0 0 16px color-mix(in srgb,var(--accent) 18%,transparent); }
+.omni-center strong.omni-alien-name { color:var(--accent); font-size:13px; font-weight:900; letter-spacing:.025em; }
+.omni-current-swatch { margin:5px 0 3px; }
+.omni-center small.omni-palette-name { margin-top:0; color:var(--ink); font-size:8px; font-weight:700; }
