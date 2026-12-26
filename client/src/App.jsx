@@ -32,7 +32,6 @@ import {
   Fish,
   Sun,
 } from "lucide-react";
-import alienAtlas from "./assets/omnitrix-aliens-atlas.txt?raw";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
 import ResultRenderer from "./ResultRenderer";
@@ -47,29 +46,45 @@ const API_URL = (import.meta.env.VITE_API_URL || "")
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 function AlienFigure({ alien, className = "" }) {
-  const alienFrames = {
-    Heatblast: 0,
-    XLR8: 1,
-    Wildvine: 2,
-    "Big Chill": 3,
-    "Four Arms": 4,
-    Diamondhead: 5,
-    Ghostfreak: 6,
-    Upgrade: 7,
-    Ripjaws: 8,
-    Chromastone: 9,
+  const styles = {
+    Heatblast: { body: "#ff6a24", accent: "#ffd34e", head: "flame" },
+    XLR8: { body: "#19a9e8", accent: "#b7f5ff", head: "speed" },
+    Wildvine: { body: "#36a85a", accent: "#a7f06a", head: "leaf" },
+    "Big Chill": { body: "#62d9ee", accent: "#e7ffff", head: "wing" },
+    "Four Arms": { body: "#e64a72", accent: "#ff9bb0", head: "strong" },
+    Diamondhead: { body: "#53c9e8", accent: "#e1ffff", head: "crystal" },
+    Ghostfreak: { body: "#9b8be8", accent: "#e4dcff", head: "ghost" },
+    Upgrade: { body: "#a4e92c", accent: "#eaff9b", head: "tech" },
+    Ripjaws: { body: "#27bba9", accent: "#a8fff0", head: "fin" },
+    Chromastone: { body: "#a66bce", accent: "#f5d6ff", head: "crystal" },
   };
-  const frame = alienFrames[alien] ?? 0;
+  const s = styles[alien] || styles.Heatblast;
   return (
-    <span className={`omni-alien-art ${className}`.trim()} role="img" aria-label={alien}>
-      <img
-        src={`data:image/png;base64,${alienAtlas.trim()}`}
-        alt=""
-        aria-hidden="true"
-        draggable="false"
-        style={{ transform: `translateX(-${frame * 10}%)` }}
-      />
-    </span>
+    <svg className={`omni-alien-art ${className}`.trim()} viewBox="0 0 100 140" role="img" aria-label={alien} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={`alien-${s.head}-${alien.replace(/\\s/g, "")}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={s.accent} />
+          <stop offset="1" stopColor={s.body} />
+        </linearGradient>
+      </defs>
+      {s.head === "flame" && <path d="M50 4 60 23 78 8 72 34 91 40 72 52 28 52 9 40 28 33 22 10 41 24Z" fill={s.accent} stroke={s.body} strokeWidth="3" strokeLinejoin="round" />}
+      {s.head === "wing" && <path d="M31 43 4 17 12 66 30 83M69 43 96 17 88 66 70 83" fill={s.accent} stroke={s.body} strokeWidth="4" strokeLinejoin="round" />}
+      {s.head === "leaf" && <path d="M50 35C18 27 13 8 13 8c30-3 42 9 37 27ZM50 35C53 7 73 2 88 5c-1 22-15 31-38 30Z" fill={s.accent} stroke={s.body} strokeWidth="3" />}
+      {s.head === "speed" && <path d="M26 31 7 13 35 18 50 5 65 18 93 13 74 31 69 54 31 54Z" fill={s.body} stroke={s.accent} strokeWidth="4" strokeLinejoin="round" />}
+      {s.head === "crystal" && <path d="M50 3 76 28 69 55 31 55 24 28Z" fill={s.accent} stroke={s.body} strokeWidth="4" strokeLinejoin="round" />}
+      {s.head === "ghost" && <path d="M25 50V30Q25 4 50 4T75 30V54L65 47 55 56 45 47 35 56Z" fill={s.body} stroke={s.accent} strokeWidth="4" strokeLinejoin="round" />}
+      {s.head === "tech" && <path d="M30 10H70L83 25V48L70 61H30L17 48V25Z" fill={s.body} stroke={s.accent} strokeWidth="4" strokeLinejoin="round" />}
+      {s.head === "fin" && <path d="M50 4 69 29 60 53H40L31 29Z" fill={s.body} stroke={s.accent} strokeWidth="4" />}
+      {s.head === "strong" && <path d="M22 16 39 22 50 10 61 22 78 16 73 51H27Z" fill={s.body} stroke={s.accent} strokeWidth="4" strokeLinejoin="round" />}
+      <path d="M32 51 20 66 15 101 27 106 37 83 39 121 61 121 63 83 73 106 85 101 80 66 68 51Z" fill={s.body} stroke={s.accent} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M39 57 50 66 61 57 59 89 50 98 41 89Z" fill={s.accent} opacity=".8" />
+      <path d="M39 121 34 135 45 135 50 124 55 135 66 135 61 121" fill={s.body} stroke={s.accent} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M35 68 27 82M65 68 73 82" stroke={s.accent} strokeWidth="4" strokeLinecap="round" />
+      <ellipse cx="40" cy="36" rx="5" ry="3" fill="#f7fff1" />
+      <ellipse cx="60" cy="36" rx="5" ry="3" fill="#f7fff1" />
+      <path d="M43 44H57" stroke="#10231e" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="50" cy="76" r="7" fill="#10231e" stroke={s.accent} strokeWidth="2" />
+    </svg>
   );
 }
 
