@@ -92,6 +92,7 @@ export default function App() {
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("docmate-theme") || "warm");
   const [reduceMotion, setReduceMotion] = useState(() => localStorage.getItem("docmate-reduce-motion") === "true");
+  const [omniOpen, setOmniOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("docmate-theme", theme);
@@ -1092,19 +1093,22 @@ async function loadHistory() {
               <div><h3>Appearance</h3><p>Choose a colour palette for your workspace.</p></div>
             </div>
             <div
-              className="omni-selector"
+              className={`omni-selector ${omniOpen ? "is-open" : "is-closed"}`}
               role="group"
-              aria-label="Colour palette selector. Scroll to rotate through themes."
+              aria-label="Omnitrix colour selector"
               onWheel={(event) => {
+                if (!omniOpen) return;
                 event.preventDefault();
-                const direction = event.deltaY > 0 || event.deltaX > 0 ? 1 : -1;
+                const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+                if (Math.abs(delta) < 2) return;
+                const direction = delta > 0 ? 1 : -1;
                 setTheme((current) => {
                   const currentIndex = themeOptions.findIndex((option) => option.id === current);
                   return themeOptions[(currentIndex + direction + themeOptions.length) % themeOptions.length].id;
                 });
               }}
             >
-              <div className="omni-instruction"><span className="omni-scroll-mark">↕</span> SCROLL TO TRANSFORM</div>
+              <div className="omni-instruction"><span className="omni-scroll-mark">↕</span> {omniOpen ? "SCROLL TO CYCLE COLOURS" : "TAP THE CORE TO POWER UP"}</div>
               <div className="omni-watch">
                 <div className="omni-outer-ring" />
                 <div className="omni-inner-ring" />
@@ -1117,10 +1121,11 @@ async function loadHistory() {
                         key={option.id}
                         className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
                         style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
-                        onClick={() => setTheme(option.id)}
+                        onClick={() => { setTheme(option.id); setOmniOpen(false); }}
                         aria-label={`Select ${option.name} theme`}
                         aria-pressed={theme === option.id}
                         title={option.name}
+                        tabIndex={omniOpen ? 0 : -1}
                       >
                         <span className="omni-dot-colors">
                           {option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
@@ -1129,17 +1134,23 @@ async function loadHistory() {
                     );
                   })}
                 </div>
-                <div className="omni-center">
-                  <span className="omni-center-label">CURRENT MODE</span>
+                <button
+                  type="button"
+                  className="omni-center"
+                  onClick={() => setOmniOpen((open) => !open)}
+                  aria-expanded={omniOpen}
+                  aria-label={omniOpen ? "Close colour selector" : "Open colour selector"}
+                >
+                  <span className="omni-center-label">{omniOpen ? "CORE ONLINE" : "TAP TO ACTIVATE"}</span>
                   <div className="omni-current-swatch">
                     {themeOptions.find((option) => option.id === theme)?.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
                   </div>
                   <strong>{themeOptions.find((option) => option.id === theme)?.name}</strong>
-                  <small>{themeOptions.find((option) => option.id === theme)?.description}</small>
-                  <span className="omni-powered"><Sparkles size={11} /> DOCMATE COLOUR CORE</span>
-                </div>
+                  <small>{omniOpen ? "Scroll to rotate · Tap a colour to lock in" : "Your current DocMate colour mode"}</small>
+                  <span className="omni-powered"><Sparkles size={11} /> {omniOpen ? "SELECT YOUR COLOUR" : "DOCMATE COLOUR CORE"}</span>
+                </button>
               </div>
-              <div className="omni-theme-caption">Rotate the dial or tap any colour node</div>
+              <div className="omni-theme-caption">{omniOpen ? "The dial is live — scroll over it to cycle through all 9 palettes." : "One tap unlocks nine colour dimensions."}</div>
             </div>
           </div>
 
