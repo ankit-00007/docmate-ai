@@ -17,6 +17,10 @@ import {
   FileCheck2,
   RotateCcw,
   LogOut,
+  Settings as SettingsIcon,
+  Palette,
+  Moon,
+  UserRound,
 } from "lucide-react";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -30,6 +34,18 @@ const API_URL = (import.meta.env.VITE_API_URL || "")
 
 // Vercel Functions impose a 4.5 MB request-body limit; keep headroom for multipart overhead.
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+const themeOptions = [
+  { id: "warm", name: "Warm Editorial", description: "The original DocMate look", colors: ["#e4e0d1", "#7b3237", "#2e1816"] },
+  { id: "midnight", name: "Premium Midnight", description: "Navy with electric cyan", colors: ["#101827", "#38bdf8", "#0b1220"] },
+  { id: "emerald", name: "Emerald Academia", description: "Forest green and mint", colors: ["#102a24", "#52b788", "#0b211b"] },
+  { id: "lilac", name: "Cyber Lavender", description: "Soft violet with a futuristic edge", colors: ["#f8f9ff", "#7965e8", "#302a65"] },
+  { id: "terracotta", name: "Sunset Terracotta", description: "Warm clay and cream", colors: ["#fff4e9", "#d97757", "#2d1e1a"] },
+  { id: "arctic", name: "Arctic Glass", description: "Icy blue and clean white", colors: ["#f0f9ff", "#4cc9f0", "#10212b"] },
+  { id: "cherry", name: "Cherry Noir", description: "Burgundy with rose accents", colors: ["#fff0f5", "#e75480", "#21121b"] },
+  { id: "graphite", name: "Graphite Lime", description: "Minimal charcoal and lime", colors: ["#fafaf9", "#a3e635", "#171717"] },
+  { id: "ocean", name: "Ocean Teal", description: "Deep teal and turquoise", colors: ["#f0fdfa", "#2dd4bf", "#102a32"] },
+];
 
 const tools = [
   {
@@ -75,10 +91,16 @@ export default function App() {
   const [historySearch, setHistorySearch] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("docmate-theme") || "warm");
+  const [reduceMotion, setReduceMotion] = useState(() => localStorage.getItem("docmate-reduce-motion") === "true");
 
   useEffect(() => {
     localStorage.setItem("docmate-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("docmate-reduce-motion", String(reduceMotion));
+    document.documentElement.classList.toggle("reduce-motion", reduceMotion);
+  }, [reduceMotion]);
 
   const fileInput = useRef(null);
 
@@ -115,12 +137,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activePage !== "history") return;
-    document.getElementById("history")?.scrollIntoView({
-      behavior: "smooth",
+    if (activePage !== "history" && activePage !== "settings") return;
+    const targetId = activePage === "history" ? "history" : "settings";
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
       block: "start",
     });
-  }, [activePage]);
+  }, [activePage, reduceMotion]);
 
   useEffect(() => {
     if (!session) return;
@@ -373,7 +396,7 @@ async function loadHistory() {
   }
 
   return (
-    <div className={`app-shell ${theme === "lilac" ? "theme-lilac" : "theme-warm"}`}>
+    <div className={`app-shell theme-${theme}`}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <div className="ambient ambient-three" />
@@ -411,6 +434,12 @@ async function loadHistory() {
   <FileText size={16} />
   History
 </button>
+          <button
+            className={activePage === "settings" ? "nav-active" : ""}
+            onClick={() => { setActivePage("settings"); setMobileMenu(false); }}
+          >
+            <SettingsIcon size={16} /> Settings
+          </button>
           <button onClick={() => { setActivePage("home"); scrollToSection("home"); }}>Home</button>
           <button onClick={() => scrollToSection("about")}>About</button>
           <button onClick={() => scrollToSection("features")}>
@@ -1046,6 +1075,64 @@ async function loadHistory() {
                 ))}
             </div>
           )}
+        </section>
+      )}
+
+      {activePage === "settings" && (
+        <section className="settings-section section-wrap" id="settings">
+          <div className="section-heading settings-heading">
+            <div className="section-kicker">MAKE DOCMATE YOURS</div>
+            <h2>Settings <span className="gradient-text"> & preferences.</span></h2>
+            <p>Personalize how DocMate looks and feels. Your choices are saved on this device.</p>
+          </div>
+
+          <div className="settings-account-card">
+            <span className="settings-account-icon"><UserRound size={21} /></span>
+            <div>
+              <strong>Signed in account</strong>
+              <p>{session?.user?.email || "Your DocMate account"}</p>
+            </div>
+            <span className="settings-account-status"><CheckCircle2 size={15} /> Active</span>
+          </div>
+
+          <div className="settings-block">
+            <div className="settings-block-heading">
+              <span className="settings-block-icon"><Palette size={19} /></span>
+              <div><h3>Appearance</h3><p>Choose a colour palette for your workspace.</p></div>
+            </div>
+            <div className="settings-theme-grid">
+              {themeOptions.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  className={`settings-theme-card ${theme === option.id ? "selected" : ""}`}
+                  onClick={() => setTheme(option.id)}
+                  aria-pressed={theme === option.id}
+                >
+                  <span className="settings-theme-swatches" aria-hidden="true">
+                    {option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+                  </span>
+                  <span className="settings-theme-copy"><strong>{option.name}</strong><small>{option.description}</small></span>
+                  <span className="settings-theme-check">{theme === option.id ? <CheckCircle2 size={18} /> : null}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-block settings-preferences">
+            <div className="settings-block-heading">
+              <span className="settings-block-icon"><Moon size={19} /></span>
+              <div><h3>Preferences</h3><p>Adjust motion and reset your appearance choices.</p></div>
+            </div>
+            <div className="settings-preference-row">
+              <div><strong>Reduce animations</strong><p>Use simpler transitions and disable decorative motion.</p></div>
+              <button type="button" className={`settings-switch ${reduceMotion ? "is-on" : ""}`} onClick={() => setReduceMotion((value) => !value)} aria-pressed={reduceMotion} aria-label="Toggle reduced motion"><span /></button>
+            </div>
+            <div className="settings-preference-row settings-reset-row">
+              <div><strong>Reset appearance</strong><p>Restore the original Warm Editorial palette and motion settings.</p></div>
+              <button type="button" className="button-secondary settings-reset-button" onClick={() => { setTheme("warm"); setReduceMotion(false); }}>Reset settings <RotateCcw size={15} /></button>
+            </div>
+          </div>
         </section>
       )}
 
