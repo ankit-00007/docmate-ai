@@ -2481,3 +2481,27 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
 @keyframes omni-nudge { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(2px); } }
 @media (max-width:420px) { .omni-watch { transform:scale(.88); margin:-18px 0; } }
 @media (prefers-reduced-motion:reduce) { .omni-inner-ring,.omni-orbit,.omni-scroll-mark { animation:none; } }
+
+
+/* Power-up interaction: the palette constellation appears only after the core is tapped. */
+.omni-selector { position:relative; isolation:isolate; transition:background .45s ease,border-color .45s ease,box-shadow .45s ease; }
+.omni-selector.is-closed { box-shadow:inset 0 0 44px color-mix(in srgb,var(--accent) 5%,transparent); }
+.omni-selector.is-open { box-shadow:inset 0 0 70px color-mix(in srgb,var(--accent) 12%,transparent),0 18px 55px color-mix(in srgb,var(--accent) 10%,transparent); }
+.omni-orbit { opacity:0; transform:scale(.35) rotate(-45deg); pointer-events:none; transition:opacity .45s ease,transform .65s cubic-bezier(.2,.9,.2,1.25); animation-play-state:paused; }
+.omni-selector.is-open .omni-orbit { opacity:1; transform:scale(1) rotate(0deg); pointer-events:auto; animation-play-state:running; }
+.omni-selector.is-closed .omni-inner-ring { opacity:.45; transform:scale(.72); }
+.omni-selector.is-open .omni-inner-ring { opacity:1; transform:scale(1); }
+.omni-center { appearance:none; color:var(--ink); font:inherit; cursor:pointer; outline:none; transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease; }
+.omni-center:hover { transform:scale(1.045); box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 9%,transparent),0 16px 44px rgba(0,0,0,.16),inset 0 0 30px color-mix(in srgb,var(--accent) 12%,transparent); }
+.omni-center:focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
+.omni-selector.is-closed .omni-center { animation:omni-core-pulse 2.8s ease-in-out infinite; }
+.omni-selector.is-open .omni-center { box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 10%,transparent),0 0 42px color-mix(in srgb,var(--accent) 20%,transparent),inset 0 0 26px color-mix(in srgb,var(--accent) 10%,transparent); }
+.omni-theme-dot { opacity:0; transition:opacity .35s ease,box-shadow .25s ease,border-color .25s ease,scale .25s ease; }
+.omni-selector.is-open .omni-theme-dot { opacity:1; }
+.omni-theme-dot:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.omni-theme-dot.is-active::after { content:""; position:absolute; inset:-7px; border:1px solid var(--accent); border-radius:50%; animation:omni-active-ping 1.8s ease-out infinite; }
+.omni-selector.is-open .omni-scroll-mark { background:color-mix(in srgb,var(--accent) 12%,var(--card)); box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent); }
+.omni-theme-caption { text-align:center; min-height:16px; }
+@keyframes omni-core-pulse { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.12),inset 0 0 22px color-mix(in srgb,var(--accent) 7%,transparent); } 50% { box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 7%,transparent),0 14px 42px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 0 30px color-mix(in srgb,var(--accent) 14%,transparent); } }
+@keyframes omni-active-ping { 0% { transform:scale(.8); opacity:.85; } 100% { transform:scale(1.55); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .omni-selector.is-closed .omni-center,.omni-theme-dot.is-active::after { animation:none; } .omni-orbit,.omni-theme-dot,.omni-center { transition:none; } }
