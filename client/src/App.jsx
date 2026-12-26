@@ -108,16 +108,23 @@ export default function App() {
 
   // Original synthesized sci-fi sound design: three distinct stages.
   // These are Omnitrix-inspired effects, not samples from the Ben 10 soundtrack.
-  function playOmniSound(kind = "activate") {
+  async function playOmniSound(kind = "activate") {
+    let audio;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
-      const audio = new AudioContextClass();
-      // Safari can create a suspended context even inside a click handler.
-      // Explicitly resume it so the longer transformation sequence is not dropped.
+      audio = new AudioContextClass();
+
+      // Wait until Safari has actually resumed audio before scheduling any tones.
+      // Scheduling against a suspended context can silently lose short UI sound effects.
       if (audio.state === "suspended") {
-        audio.resume().catch((resumeError) => console.debug("Audio resume unavailable:", resumeError));
+        await audio.resume();
       }
+      if (audio.state !== "running") {
+        console.debug("Colour core audio context did not start:", audio.state);
+        return;
+      }
+
       const now = audio.currentTime;
       const master = audio.createGain();
       master.gain.setValueAtTime(0.0001, now);
