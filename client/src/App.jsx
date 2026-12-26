@@ -1219,7 +1219,7 @@ async function loadHistory() {
               <div className="omni-watch">
                 <div className="omni-outer-ring" />
                 <div className="omni-inner-ring" />
-                <div className="omni-orbit">
+                <div className="omni-orbit" style={{ transform: `rotate(${-Math.max(0, themeOptions.findIndex((option) => option.id === theme)) * 36}deg)` }}>
                   {themeOptions.map((option, index) => {
                     const angle = index * (360 / themeOptions.length);
                     return (
@@ -1227,7 +1227,7 @@ async function loadHistory() {
                         type="button"
                         key={option.id}
                         className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
-                        style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
+                        style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg) rotate(${Math.max(0, themeOptions.findIndex((item) => item.id === theme)) * 36}deg)` }}
                         onClick={() => { playOmniSound("transform"); setTheme(option.id); setOmniOpen(false); }}
                         aria-label={`Select ${option.alien} palette: ${option.name}`}
                         aria-pressed={theme === option.id}
@@ -1253,7 +1253,10 @@ async function loadHistory() {
                     const activeTheme = themeOptions.find((option) => option.id === theme) || themeOptions[0];
                     return (
                       <>
-                        <span className="omni-alien-mark" style={{ color: activeTheme.colors[1] }}><AlienFigure alien={activeTheme.alien} /></span>
+                        <span className="omni-hologram" key={activeTheme.alien} style={{ "--holo-colour": activeTheme.colors[1], "--holo-glow": activeTheme.colors[0] }}>
+                          <span className="omni-holo-scan" />
+                          <AlienFigure alien={activeTheme.alien} />
+                        </span>
                         <strong className="omni-alien-name">{activeTheme.alien}</strong>
                         <div className="omni-current-swatch">
                           {activeTheme.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
