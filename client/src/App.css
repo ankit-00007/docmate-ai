@@ -2259,3 +2259,107 @@ body, button, input { font-family: 'Inter Tight', sans-serif; }
 @media (max-width:760px) {
   .theme-toggle { min-height:34px; padding:0 9px; font-size:11px; }
 }
+
+
+/* DocMate Settings */
+.settings-section { min-height:70vh; padding-top:76px; padding-bottom:110px; scroll-margin-top:28px; }
+.settings-heading { margin-bottom:34px; }
+.settings-account-card,.settings-block { border:1px solid rgba(55,40,30,.14); background:#f1ede3; box-shadow:0 12px 34px rgba(54,37,27,.05); }
+.settings-account-card { display:flex; align-items:center; gap:15px; padding:18px 20px; margin-bottom:24px; }
+.settings-account-icon,.settings-block-icon { display:grid; place-items:center; flex:0 0 auto; width:42px; height:42px; color:#efe6d8; background:#7b3237; }
+.settings-account-card strong,.settings-preference-row strong { display:block; color:var(--ink); font-size:14px; }
+.settings-account-card p,.settings-preference-row p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.settings-account-status { display:flex; align-items:center; gap:6px; margin-left:auto; color:#347653; font-size:12px; font-weight:600; }
+.settings-block { padding:24px; margin-bottom:22px; }
+.settings-block-heading { display:flex; align-items:center; gap:13px; margin-bottom:22px; }
+.settings-block-heading h3 { margin:0; color:var(--ink); font-size:18px; font-weight:600; }
+.settings-block-heading p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.settings-theme-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.settings-theme-card { position:relative; display:flex; align-items:center; gap:12px; min-width:0; padding:13px; text-align:left; border:1px solid rgba(55,40,30,.14); background:rgba(255,255,255,.42); color:var(--ink); cursor:pointer; transition:border-color .2s ease,transform .2s ease,background .2s ease; }
+.settings-theme-card:hover { transform:translateY(-2px); border-color:#7b3237; }
+.settings-theme-card.selected { border:1.5px solid #7b3237; background:rgba(123,50,55,.07); }
+.settings-theme-swatches { display:flex; flex:0 0 auto; width:46px; height:38px; overflow:hidden; border:1px solid rgba(0,0,0,.12); }
+.settings-theme-swatches i { flex:1; }
+.settings-theme-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.settings-theme-copy strong { color:var(--ink); font-size:12px; }
+.settings-theme-copy small { color:var(--muted); font-size:10px; line-height:1.35; }
+.settings-theme-check { display:grid; place-items:center; margin-left:auto; color:#347653; }
+.settings-preference-row { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 0; border-top:1px solid rgba(55,40,30,.12); }
+.settings-switch { position:relative; width:46px; height:26px; flex:0 0 auto; padding:3px; border:0; border-radius:30px; background:#b8b0a5; cursor:pointer; transition:background .2s ease; }
+.settings-switch span { display:block; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s ease; }
+.settings-switch.is-on { background:#347653; }
+.settings-switch.is-on span { transform:translateX(20px); }
+.settings-reset-button { display:inline-flex; align-items:center; gap:8px; }
+.nav-links button.nav-active { color:#7b3237; background:rgba(123,50,55,.08); }
+
+/* Additional palettes selected from Settings */
+.app-shell.theme-midnight { --page:#101827; --nav:#182438; --card:#1e293b; --ink:#f8fafc; --muted:#a9b7c9; --accent:#38bdf8; --deep:#0b1220; --soft:#263b53; --border:rgba(148,163,184,.2); background:var(--page); color:var(--ink); }
+.app-shell.theme-emerald { --page:#102a24; --nav:#18382f; --card:#1b4332; --ink:#f1faee; --muted:#b7d2c4; --accent:#52b788; --deep:#0b211b; --soft:#244f3e; --border:rgba(149,213,178,.2); background:var(--page); color:var(--ink); }
+.app-shell.theme-terracotta { --page:#fff4e9; --nav:#f4e5d6; --card:#fffaf4; --ink:#2d1e1a; --muted:#80685d; --accent:#d97757; --deep:#2d1e1a; --soft:#f2c6a0; --border:rgba(87,53,44,.18); background:var(--page); color:var(--ink); }
+.app-shell.theme-arctic { --page:#f0f9ff; --nav:#dff2fa; --card:#ffffff; --ink:#10212b; --muted:#607b89; --accent:#169fc8; --deep:#10212b; --soft:#caf0f8; --border:rgba(16,58,75,.16); background:var(--page); color:var(--ink); }
+.app-shell.theme-cherry { --page:#fff0f5; --nav:#f8dfe8; --card:#fff8fa; --ink:#21121b; --muted:#866575; --accent:#d94375; --deep:#21121b; --soft:#f6bdcf; --border:rgba(66,27,45,.16); background:var(--page); color:var(--ink); }
+.app-shell.theme-graphite { --page:#fafaf9; --nav:#e7e7e5; --card:#ffffff; --ink:#171717; --muted:#666b63; --accent:#78a91e; --deep:#171717; --soft:#d9f99d; --border:rgba(41,41,41,.16); background:var(--page); color:var(--ink); }
+.app-shell.theme-ocean { --page:#f0fdfa; --nav:#d9f5ef; --card:#ffffff; --ink:#102a32; --muted:#5f7f80; --accent:#159e91; --deep:#102a32; --soft:#99f6e4; --border:rgba(22,78,99,.16); background:var(--page); color:var(--ink); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .topbar { background:var(--nav); border-color:var(--border); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .brand,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .hero h1,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .section-heading h2,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .workspace-heading h2 { color:var(--ink); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .brand-accent,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .gradient-text,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .eyebrow,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .section-kicker { color:var(--accent); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .hero-description,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .section-heading p,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .workspace-heading p { color:var(--muted); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .nav-links button { color:var(--muted); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .nav-links button:hover,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .nav-links button.nav-active { color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .nav-links .nav-cta,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .button-primary { color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:none; }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .feature-card,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .upload-panel,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .tool-option,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .result-card,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .history-card,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .history-empty,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-account-card,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-block { color:var(--ink); border-color:var(--border); background:var(--card); box-shadow:0 12px 34px rgba(0,0,0,.08); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .feature-title,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .upload-panel h3,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .tool-option strong,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .result-header h2,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-block-heading h3,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-account-card strong,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-preference-row strong { color:var(--ink); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .feature-description,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .upload-panel>p,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .tool-option small,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-block-heading p,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-account-card p,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-preference-row p { color:var(--muted); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .feature-icon,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .upload-icon-wrap,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .brand-icon,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-account-icon,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-block-icon { color:#fff; background:var(--accent); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .docmate-about,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .footer { color:#fff; background:var(--deep); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .docmate-about h2,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .about-stats strong,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .footer .brand,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .footer p { color:#fff; }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .about-copy,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .about-stats span,
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .footer-status { color:rgba(255,255,255,.72); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-theme-card { color:var(--ink); border-color:var(--border); background:color-mix(in srgb,var(--card) 88%,var(--page)); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-theme-copy strong { color:var(--ink); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-theme-copy small { color:var(--muted); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-theme-card.selected { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--card)); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-block-icon { color:#fff; }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .button-secondary { color:var(--ink); border-color:var(--border); background:var(--soft); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .settings-preference-row { border-color:var(--border); }
+.app-shell:is(.theme-midnight,.theme-emerald,.theme-lilac,.theme-terracotta,.theme-arctic,.theme-cherry,.theme-graphite,.theme-ocean) .mobile-menu-button { color:var(--ink); }
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+@media (max-width:900px) { .settings-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .settings-section { padding-top:52px; } .settings-block { padding:17px; } .settings-theme-grid { grid-template-columns:1fr; } .settings-account-card { padding:14px; } .settings-reset-row { align-items:flex-start; flex-direction:column; } }
