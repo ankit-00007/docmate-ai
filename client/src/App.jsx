@@ -113,10 +113,15 @@ export default function App() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       const audio = new AudioContextClass();
+      // Safari can create a suspended context even inside a click handler.
+      // Explicitly resume it so the longer transformation sequence is not dropped.
+      if (audio.state === "suspended") {
+        audio.resume().catch((resumeError) => console.debug("Audio resume unavailable:", resumeError));
+      }
       const now = audio.currentTime;
       const master = audio.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(kind === "transform" ? 0.24 : 0.15, now + 0.025);
+      master.gain.exponentialRampToValueAtTime(kind === "transform" ? 0.38 : 0.18, now + 0.025);
       master.connect(audio.destination);
 
       const tone = ({ frequency, start = 0, duration = 0.2, endFrequency, wave = "sine", volume = 0.45, attack = 0.012 }) => {
@@ -159,9 +164,9 @@ export default function App() {
       }
 
       const duration = kind === "transform" ? 1.55 : kind === "activate" ? 1.05 : 0.48;
-      master.gain.setValueAtTime(kind === "transform" ? 0.24 : 0.15, now + duration * 0.58);
+      master.gain.setValueAtTime(kind === "transform" ? 0.38 : 0.18, now + duration * 0.58);
       master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      window.setTimeout(() => audio.close().catch(() => {}), (duration + 0.2) * 1000);
+      window.setTimeout(() => { if (audio.state !== "closed") audio.close().catch(() => {}); }, (duration + 0.45) * 1000);
     } catch (soundError) {
       console.debug("Colour core sound unavailable:", soundError);
     }
