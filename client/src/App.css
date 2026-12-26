@@ -2570,3 +2570,42 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
   .omni-dot-figure .omni-alien-art { width:32px; height:50px; }
   .omni-hologram .omni-alien-art { width:46px; height:70px; }
 }
+
+
+/* Use a real image element for the sprite strip: this avoids background-position
+   rounding/paint issues in Safari and keeps each alien visible in its viewport. */
+.omni-alien-art {
+  position:relative;
+  display:block;
+  flex:0 0 auto;
+  overflow:hidden;
+  isolation:isolate;
+  background:none !important;
+}
+.omni-alien-art > img {
+  position:absolute;
+  top:0;
+  left:0;
+  display:block;
+  width:1000% !important;
+  max-width:none !important;
+  height:100% !important;
+  object-fit:fill;
+  object-position:left center;
+  user-select:none;
+  pointer-events:none;
+  will-change:transform;
+}
+.omni-dot-figure .omni-alien-art { width:36px; height:56px; }
+.omni-theme-dot.is-active .omni-dot-figure .omni-alien-art { width:40px; height:62px; }
+.omni-hologram .omni-alien-art { width:50px; height:76px; }
+.omni-hologram .omni-alien-art > img {
+  filter:brightness(1.12) saturate(1.12)
+    drop-shadow(0 0 4px color-mix(in srgb,var(--holo-colour) 88%,transparent))
+    drop-shadow(0 0 13px color-mix(in srgb,var(--holo-colour) 62%,transparent));
+}
+@media (max-width:420px) {
+  .omni-dot-figure .omni-alien-art { width:32px; height:50px; }
+  .omni-theme-dot.is-active .omni-dot-figure .omni-alien-art { width:36px; height:56px; }
+  .omni-hologram .omni-alien-art { width:46px; height:70px; }
+}
