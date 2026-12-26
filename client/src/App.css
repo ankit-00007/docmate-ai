@@ -2363,3 +2363,5 @@ body, button, input { font-family: 'Inter Tight', sans-serif; }
 html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 @media (max-width:900px) { .settings-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:600px) { .settings-section { padding-top:52px; } .settings-block { padding:17px; } .settings-theme-grid { grid-template-columns:1fr; } .settings-account-card { padding:14px; } .settings-reset-row { align-items:flex-start; flex-direction:column; } }
+
+.app-shell.theme-lilac { --page:#f8f9ff; --nav:#ffffff; --card:#ffffff; --ink:#25304b; --muted:#78829d; --accent:#7965e8; --deep:#302a65; --soft:#eeebff; --border:rgba(121,101,232,.18); }
