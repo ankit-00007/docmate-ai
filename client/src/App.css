@@ -2530,3 +2530,30 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
 .omni-alien-mark svg { width:38px; height:38px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .omni-theme-dot:focus-visible { outline-offset:5px; }
 @media (max-width:420px) { .omni-theme-dot { width:48px; height:48px; } .omni-dot-figure svg { width:36px; height:36px; } }
+
+
+/* Ben 10-style rotating dial and live centre hologram. */
+.omni-orbit { animation:none !important; transition:transform .62s cubic-bezier(.2,.8,.2,1),opacity .35s ease !important; }
+.omni-selector.is-open .omni-orbit { animation:none !important; }
+.omni-theme-dot { transition:box-shadow .25s ease,border-color .25s ease,scale .25s ease,opacity .35s ease !important; }
+.omni-center { width:178px; height:178px; padding:10px; gap:1px; overflow:visible; }
+.omni-center-label { font-size:7px; }
+.omni-hologram { position:relative; display:grid; place-items:center; flex:0 0 auto; width:76px; height:76px; margin:1px 0 0; color:var(--holo-colour); border:1px solid color-mix(in srgb,var(--holo-colour) 68%,transparent); border-radius:50%; background:radial-gradient(circle,color-mix(in srgb,var(--holo-glow) 36%,transparent) 0%,color-mix(in srgb,var(--holo-colour) 13%,transparent) 54%,transparent 72%); box-shadow:0 0 12px color-mix(in srgb,var(--holo-colour) 48%,transparent),inset 0 0 18px color-mix(in srgb,var(--holo-colour) 22%,transparent); animation:omni-holo-float 2.3s ease-in-out infinite,omni-holo-in .42s ease-out both; }
+.omni-hologram svg { position:relative; z-index:1; display:block; width:66px; height:66px; color:var(--holo-colour); filter:drop-shadow(0 0 5px color-mix(in srgb,var(--holo-colour) 78%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--holo-colour) 45%,transparent)); }
+.omni-holo-scan { position:absolute; z-index:2; inset:8px 0; border-top:1px solid color-mix(in srgb,var(--holo-colour) 72%,transparent); border-bottom:1px solid color-mix(in srgb,var(--holo-colour) 45%,transparent); border-radius:50%; opacity:.7; animation:omni-scan 2.2s linear infinite; pointer-events:none; }
+.omni-center strong.omni-alien-name { margin-top:2px; font-size:12px; line-height:1.05; }
+.omni-current-swatch { width:38px; height:9px; margin:3px 0 1px; }
+.omni-center small { margin-top:2px; font-size:7px; }
+.omni-center small.omni-palette-name { font-size:7px; }
+.omni-powered { margin-top:4px; font-size:6px; }
+@keyframes omni-holo-float { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-3px) scale(1.035); } }
+@keyframes omni-holo-in { from { opacity:0; transform:scale(.55); filter:blur(4px); } to { opacity:1; transform:scale(1); filter:blur(0); } }
+@keyframes omni-scan { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@media (max-width:420px) {
+  .omni-center { width:170px; height:170px; }
+  .omni-hologram { width:70px; height:70px; }
+  .omni-hologram svg { width:61px; height:61px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .omni-orbit,.omni-hologram,.omni-holo-scan { animation:none !important; transition:none !important; }
+}
