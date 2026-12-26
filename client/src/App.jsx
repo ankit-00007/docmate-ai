@@ -449,15 +449,6 @@ async function loadHistory() {
             Workspace
           </button>
           <button
-            className="theme-toggle"
-            onClick={() => setTheme((current) => current === "warm" ? "lilac" : "warm")}
-            aria-label={theme === "warm" ? "Switch to lilac theme" : "Switch to warm theme"}
-            title={theme === "warm" ? "Switch to previous lilac colours" : "Switch to warm colours"}
-          >
-            <span className="theme-toggle-swatch" />
-            {theme === "warm" ? "Lilac theme" : "Warm theme"}
-          </button>
-          <button
             className="nav-cta"
             onClick={() => scrollToSection("upload")}
           >
