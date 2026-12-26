@@ -45,6 +45,22 @@ const API_URL = (import.meta.env.VITE_API_URL || "")
 // Vercel Functions impose a 4.5 MB request-body limit; keep headroom for multipart overhead.
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
+function AlienFigure({ alien, className = "" }) {
+  const shapes = {
+    Heatblast: <g fill="currentColor"><path d="M32 3 25 15 17 10 20 23 11 28 21 34 17 48 27 43 32 58 37 43 47 48 43 34 53 28 44 23 47 10 39 15Z"/><path d="M24 31 28 35 24 38M40 31 36 35 40 38" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/><path d="M25 43 32 47 39 43" fill="none" stroke="#fff" strokeWidth="2"/></g>,
+    XLR8: <g fill="currentColor"><path d="M22 12 39 5 49 13 43 24 37 28 42 43 35 56 28 43 30 29 18 24Z"/><path d="M37 9 54 2 48 18 42 22Z"/><path d="M20 25 7 19 15 32 26 35Z"/><path d="M38 27 55 36 49 42 39 37Z"/><path d="M27 55 17 62 29 60M37 54 46 62 35 60" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/></g>,
+    Wildvine: <g fill="currentColor"><path d="M32 7 25 17 14 12 19 25 9 32 22 36 18 53 29 46 32 60 37 46 48 53 43 36 55 31 45 24 50 12 38 17Z"/><path d="M13 18Q2 10 6 3M48 18Q61 9 58 2M17 42Q5 45 4 55M47 42Q59 45 60 55" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/><circle cx="26" cy="29" r="2.5" fill="#fff"/><circle cx="38" cy="29" r="2.5" fill="#fff"/></g>,
+    "Big Chill": <g fill="currentColor"><path d="M32 14 24 22 20 42 27 56 32 48 37 56 44 42 40 22Z"/><path d="M24 24 4 9 9 35 22 43ZM40 24 60 9 55 35 42 43Z"/><path d="M27 15 32 3 37 15" /><path d="M28 29 25 32M36 29 39 32" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/></g>,
+    "Four Arms": <g fill="currentColor"><path d="M23 17 32 10 41 17 44 36 39 53 32 58 25 53 20 36Z"/><path d="M22 23 12 19 4 30 9 37 20 32M42 23 52 19 60 30 55 37 44 32M24 36 13 39 8 52 15 57 25 47M40 36 51 39 56 52 49 57 39 47"/><path d="M27 23 30 27M37 23 34 27" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/></g>,
+    Diamondhead: <g fill="currentColor"><path d="M32 3 43 18 39 31 48 49 32 61 16 49 25 31 21 18Z"/><path d="M21 18 9 25 17 39 25 31ZM43 18 55 25 47 39 39 31Z"/><path d="M27 29 30 32M37 29 34 32" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/><path d="M32 37 28 45 36 45Z" fill="#fff"/></g>,
+    Ghostfreak: <g fill="currentColor"><path d="M32 5Q48 8 47 28L54 48 43 43 39 58 32 49 25 58 21 43 10 48 17 28Q16 8 32 5Z"/><path d="M23 27 28 31M41 27 36 31" stroke="#fff" strokeWidth="3" strokeLinecap="round"/><path d="M28 39Q32 43 36 39" fill="none" stroke="#fff" strokeWidth="2"/></g>,
+    Upgrade: <g fill="currentColor"><path d="M22 10 42 10 49 21 44 49 32 59 20 49 15 21Z"/><path d="M26 18 38 18 42 25 38 34 26 34 22 25Z" fill="#fff"/><circle cx="32" cy="26" r="5" /><path d="M19 35 8 42 14 49 24 44M45 35 56 42 50 49 40 44M25 51 21 62M39 51 43 62" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/><path d="M28 40 36 40 32 48Z" fill="#a3e635"/></g>,
+    Ripjaws: <g fill="currentColor"><path d="M21 12 32 5 43 12 48 27 41 39 37 55 27 55 23 39 16 27Z"/><path d="M20 18 7 8 12 31 22 34ZM44 18 57 8 52 31 42 34Z"/><path d="M21 28 9 34 19 42M43 28 55 34 45 42" /><path d="M24 32 29 35 34 35 40 32 37 41 27 41Z" fill="#fff"/><path d="M28 34 30 38M36 34 34 38" stroke="#171717" strokeWidth="1.5"/></g>,
+    Chromastone: <g fill="currentColor"><path d="M32 4 42 15 48 29 42 43 32 59 22 43 16 29 22 15Z"/><path d="M22 15 10 21 17 36 24 31ZM42 15 54 21 47 36 40 31Z"/><path d="M27 27 30 31M37 27 34 31" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/><path d="M32 35 26 43 32 48 38 43Z" fill="#fff"/></g>,
+  };
+  return <svg className={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">{shapes[alien] || shapes.Heatblast}</svg>;
+}
+
 const themeOptions = [
   { id: "warm", name: "Warm Editorial", alien: "Heatblast", icon: Flame, description: "The original DocMate look", colors: ["#e4e0d1", "#7b3237", "#2e1816"] },
   { id: "midnight", name: "Premium Midnight", alien: "XLR8", icon: Gauge, description: "Navy with electric cyan", colors: ["#101827", "#38bdf8", "#0b1220"] },
@@ -1218,8 +1234,8 @@ async function loadHistory() {
                         title={`${option.alien} · ${option.name}`}
                         tabIndex={omniOpen ? 0 : -1}
                       >
-                        <span className="omni-dot-colors">
-                          {option.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+                        <span className="omni-dot-figure" style={{ color: option.colors[1], background: `linear-gradient(145deg, ${option.colors[0]}, ${option.colors[2]})` }}>
+                          <AlienFigure alien={option.alien} />
                         </span>
                       </button>
                     );
@@ -1235,10 +1251,9 @@ async function loadHistory() {
                   <span className="omni-center-label">{omniOpen ? "CORE ONLINE" : "TAP TO ACTIVATE"}</span>
                   {(() => {
                     const activeTheme = themeOptions.find((option) => option.id === theme) || themeOptions[0];
-                    const AlienIcon = activeTheme.icon;
                     return (
                       <>
-                        <span className="omni-alien-mark"><AlienIcon size={19} strokeWidth={2.4} /></span>
+                        <span className="omni-alien-mark" style={{ color: activeTheme.colors[1] }}><AlienFigure alien={activeTheme.alien} /></span>
                         <strong className="omni-alien-name">{activeTheme.alien}</strong>
                         <div className="omni-current-swatch">
                           {activeTheme.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
