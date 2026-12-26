@@ -21,6 +21,16 @@ import {
   Palette,
   Moon,
   UserRound,
+  Flame,
+  Gauge,
+  Leaf,
+  Snowflake,
+  Dumbbell,
+  Gem,
+  Ghost,
+  Cpu,
+  Fish,
+  Sun,
 } from "lucide-react";
 import { supabase } from "./supabase";
 import Auth from "./Auth";
@@ -36,16 +46,16 @@ const API_URL = (import.meta.env.VITE_API_URL || "")
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 const themeOptions = [
-  { id: "warm", name: "Warm Editorial", description: "The original DocMate look", colors: ["#e4e0d1", "#7b3237", "#2e1816"] },
-  { id: "midnight", name: "Premium Midnight", description: "Navy with electric cyan", colors: ["#101827", "#38bdf8", "#0b1220"] },
-  { id: "emerald", name: "Emerald Academia", description: "Forest green and mint", colors: ["#102a24", "#52b788", "#0b211b"] },
-  { id: "lilac", name: "Cyber Lavender", description: "Soft violet with a futuristic edge", colors: ["#f8f9ff", "#7965e8", "#302a65"] },
-  { id: "terracotta", name: "Sunset Terracotta", description: "Warm clay and cream", colors: ["#fff4e9", "#d97757", "#2d1e1a"] },
-  { id: "arctic", name: "Arctic Glass", description: "Icy blue and clean white", colors: ["#f0f9ff", "#4cc9f0", "#10212b"] },
-  { id: "cherry", name: "Cherry Noir", description: "Burgundy with rose accents", colors: ["#fff0f5", "#e75480", "#21121b"] },
-  { id: "graphite", name: "Graphite Lime", description: "Minimal charcoal and lime", colors: ["#fafaf9", "#a3e635", "#171717"] },
-  { id: "ocean", name: "Ocean Teal", description: "Deep teal and turquoise", colors: ["#f0fdfa", "#2dd4bf", "#102a32"] },
-  { id: "solar", name: "Solar Flare", description: "Golden amber with midnight ink", colors: ["#fff7df", "#f4a900", "#33220b"] },
+  { id: "warm", name: "Warm Editorial", alien: "Heatblast", icon: Flame, description: "The original DocMate look", colors: ["#e4e0d1", "#7b3237", "#2e1816"] },
+  { id: "midnight", name: "Premium Midnight", alien: "XLR8", icon: Gauge, description: "Navy with electric cyan", colors: ["#101827", "#38bdf8", "#0b1220"] },
+  { id: "emerald", name: "Emerald Academia", alien: "Wildvine", icon: Leaf, description: "Forest green and mint", colors: ["#102a24", "#52b788", "#0b211b"] },
+  { id: "lilac", name: "Cyber Lavender", alien: "Big Chill", icon: Snowflake, description: "Soft violet with a futuristic edge", colors: ["#f8f9ff", "#7965e8", "#302a65"] },
+  { id: "terracotta", name: "Sunset Terracotta", alien: "Four Arms", icon: Dumbbell, description: "Warm clay and cream", colors: ["#fff4e9", "#d97757", "#2d1e1a"] },
+  { id: "arctic", name: "Arctic Glass", alien: "Diamondhead", icon: Gem, description: "Icy blue and clean white", colors: ["#f0f9ff", "#4cc9f0", "#10212b"] },
+  { id: "cherry", name: "Cherry Noir", alien: "Ghostfreak", icon: Ghost, description: "Burgundy with rose accents", colors: ["#fff0f5", "#e75480", "#21121b"] },
+  { id: "graphite", name: "Graphite Lime", alien: "Upgrade", icon: Cpu, description: "Minimal charcoal and lime", colors: ["#fafaf9", "#a3e635", "#171717"] },
+  { id: "ocean", name: "Ocean Teal", alien: "Ripjaws", icon: Fish, description: "Deep teal and turquoise", colors: ["#f0fdfa", "#2dd4bf", "#102a32"] },
+  { id: "solar", name: "Solar Flare", alien: "Chromastone", icon: Sun, description: "Golden amber with midnight ink", colors: ["#fff7df", "#f4a900", "#33220b"] },
 ];
 
 const tools = [
@@ -1203,9 +1213,9 @@ async function loadHistory() {
                         className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
                         style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
                         onClick={() => { playOmniSound("transform"); setTheme(option.id); setOmniOpen(false); }}
-                        aria-label={`Select ${option.name} theme`}
+                        aria-label={`Select ${option.alien} palette: ${option.name}`}
                         aria-pressed={theme === option.id}
-                        title={option.name}
+                        title={`${option.alien} · ${option.name}`}
                         tabIndex={omniOpen ? 0 : -1}
                       >
                         <span className="omni-dot-colors">
@@ -1223,15 +1233,25 @@ async function loadHistory() {
                   aria-label={omniOpen ? "Close colour selector" : "Open colour selector"}
                 >
                   <span className="omni-center-label">{omniOpen ? "CORE ONLINE" : "TAP TO ACTIVATE"}</span>
-                  <div className="omni-current-swatch">
-                    {themeOptions.find((option) => option.id === theme)?.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
-                  </div>
-                  <strong>{themeOptions.find((option) => option.id === theme)?.name}</strong>
-                  <small>{omniOpen ? "Scroll to rotate · Tap a colour to lock in" : "Your current DocMate colour mode"}</small>
+                  {(() => {
+                    const activeTheme = themeOptions.find((option) => option.id === theme) || themeOptions[0];
+                    const AlienIcon = activeTheme.icon;
+                    return (
+                      <>
+                        <span className="omni-alien-mark"><AlienIcon size={19} strokeWidth={2.4} /></span>
+                        <strong className="omni-alien-name">{activeTheme.alien}</strong>
+                        <div className="omni-current-swatch">
+                          {activeTheme.colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}
+                        </div>
+                        <small className="omni-palette-name">{activeTheme.name}</small>
+                      </>
+                    );
+                  })()}
+                  <small>{omniOpen ? "Scroll to rotate · Tap an alien to lock in" : "Your current alien colour mode"}</small>
                   <span className="omni-powered"><Sparkles size={11} /> {omniOpen ? "SELECT YOUR COLOUR" : "DOCMATE COLOUR CORE"}</span>
                 </button>
               </div>
-              <div className="omni-theme-caption">{omniOpen ? "The dial is live — scroll over it to cycle through all 10 palettes." : "One tap unlocks ten colour dimensions."}</div>
+              <div className="omni-theme-caption">{omniOpen ? "The dial is live — each colour is powered by a different Ben 10 alien." : "One tap unlocks ten colour dimensions."}</div>
             </div>
           </div>
 
