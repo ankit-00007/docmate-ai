@@ -1219,7 +1219,7 @@ async function loadHistory() {
               <div className="omni-watch">
                 <div className="omni-outer-ring" />
                 <div className="omni-inner-ring" />
-                <div className="omni-orbit" style={{ transform: `rotate(${-Math.max(0, themeOptions.findIndex((option) => option.id === theme)) * 36}deg)` }}>
+                <div className="omni-orbit" style={{ transform: omniOpen ? `rotate(${-Math.max(0, themeOptions.findIndex((option) => option.id === theme)) * 36}deg)` : "scale(.35) rotate(-45deg)" }}>
                   {themeOptions.map((option, index) => {
                     const angle = index * (360 / themeOptions.length);
                     return (
