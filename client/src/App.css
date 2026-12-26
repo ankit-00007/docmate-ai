@@ -2557,3 +2557,16 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
 @media (prefers-reduced-motion:reduce) {
   .omni-orbit,.omni-hologram,.omni-holo-scan { animation:none !important; transition:none !important; }
 }
+
+
+/* Render the original generated transparent alien artwork in both wheel and hologram. */
+.omni-dot-figure { background:transparent !important; box-shadow:none; }
+.omni-dot-figure .omni-alien-art { display:block; width:36px; height:56px; background-repeat:no-repeat; filter:drop-shadow(0 2px 3px rgba(0,0,0,.22)); }
+.omni-theme-dot.is-active .omni-dot-figure .omni-alien-art { width:40px; height:62px; }
+.omni-hologram { overflow:visible; }
+.omni-hologram .omni-alien-art { position:relative; z-index:1; display:block; width:50px; height:76px; background-repeat:no-repeat; filter:drop-shadow(0 0 4px color-mix(in srgb,var(--holo-colour) 85%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--holo-colour) 60%,transparent)); }
+.omni-holo-scan { z-index:2; }
+@media (max-width:420px) {
+  .omni-dot-figure .omni-alien-art { width:32px; height:50px; }
+  .omni-hologram .omni-alien-art { width:46px; height:70px; }
+}
