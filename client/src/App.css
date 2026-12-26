@@ -2365,3 +2365,92 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { 
 @media (max-width:600px) { .settings-section { padding-top:52px; } .settings-block { padding:17px; } .settings-theme-grid { grid-template-columns:1fr; } .settings-account-card { padding:14px; } .settings-reset-row { align-items:flex-start; flex-direction:column; } }
 
 .app-shell.theme-lilac { --page:#f8f9ff; --nav:#ffffff; --card:#ffffff; --ink:#25304b; --muted:#78829d; --accent:#7965e8; --deep:#302a65; --soft:#eeebff; --border:rgba(121,101,232,.18); }
+
+
+/* Theme-aware DocMate hero illustration */
+.app-shell.theme-warm {
+  --hero-bg:#eef7fc; --hero-card:#f4f0e7; --hero-card-2:#e9e3d6;
+  --hero-ink:#211b19; --hero-muted:#8b857b; --hero-accent:#7b3237;
+  --hero-accent-soft:#eadfda; --hero-line:#d8d1c5; --hero-orbit:rgba(123,50,55,.16);
+  --hero-chip:#ded9c9; --hero-chip-ink:#51463e; --hero-progress:#d5cec1; --hero-secondary:#53bdb5;
+}
+.app-shell.theme-midnight {
+  --hero-bg:#0b1220; --hero-card:#1e293b; --hero-card-2:#26364b;
+  --hero-ink:#f8fafc; --hero-muted:#a9b7c9; --hero-accent:#38bdf8;
+  --hero-accent-soft:#173b50; --hero-line:#405168; --hero-orbit:rgba(56,189,248,.24);
+  --hero-chip:#26364b; --hero-chip-ink:#eaf6ff; --hero-progress:#405168; --hero-secondary:#67e8d5;
+}
+.app-shell.theme-emerald {
+  --hero-bg:#0b211b; --hero-card:#1b4332; --hero-card-2:#244f3e;
+  --hero-ink:#f1faee; --hero-muted:#b7d2c4; --hero-accent:#52b788;
+  --hero-accent-soft:#285b45; --hero-line:#3c6a55; --hero-orbit:rgba(82,183,136,.25);
+  --hero-chip:#244f3e; --hero-chip-ink:#effff5; --hero-progress:#3c6a55; --hero-secondary:#8ee3c0;
+}
+.app-shell.theme-lilac {
+  --hero-bg:#f3f1ff; --hero-card:#ffffff; --hero-card-2:#eeebff;
+  --hero-ink:#25304b; --hero-muted:#78829d; --hero-accent:#7965e8;
+  --hero-accent-soft:#eeebff; --hero-line:#d9d2ff; --hero-orbit:rgba(121,101,232,.22);
+  --hero-chip:#eeebff; --hero-chip-ink:#403875; --hero-progress:#d9d2ff; --hero-secondary:#4dbdb8;
+}
+.app-shell.theme-terracotta {
+  --hero-bg:#fff4e9; --hero-card:#fffaf4; --hero-card-2:#f2e3d5;
+  --hero-ink:#2d1e1a; --hero-muted:#80685d; --hero-accent:#d97757;
+  --hero-accent-soft:#f8dfd1; --hero-line:#e6c8b5; --hero-orbit:rgba(217,119,87,.23);
+  --hero-chip:#f2e3d5; --hero-chip-ink:#57352c; --hero-progress:#e6c8b5; --hero-secondary:#4aa99b;
+}
+.app-shell.theme-arctic {
+  --hero-bg:#eaf7fd; --hero-card:#ffffff; --hero-card-2:#dff2fa;
+  --hero-ink:#10212b; --hero-muted:#607b89; --hero-accent:#169fc8;
+  --hero-accent-soft:#d8f3fb; --hero-line:#b8dce9; --hero-orbit:rgba(22,159,200,.22);
+  --hero-chip:#dff2fa; --hero-chip-ink:#17475a; --hero-progress:#b8dce9; --hero-secondary:#39bda8;
+}
+.app-shell.theme-cherry {
+  --hero-bg:#fff0f5; --hero-card:#fff8fa; --hero-card-2:#f8dfe8;
+  --hero-ink:#21121b; --hero-muted:#866575; --hero-accent:#d94375;
+  --hero-accent-soft:#f9dce7; --hero-line:#edbfd0; --hero-orbit:rgba(217,67,117,.2);
+  --hero-chip:#f8dfe8; --hero-chip-ink:#542238; --hero-progress:#edbfd0; --hero-secondary:#4bb9ae;
+}
+.app-shell.theme-graphite {
+  --hero-bg:#f0f0ed; --hero-card:#ffffff; --hero-card-2:#e7e7e5;
+  --hero-ink:#171717; --hero-muted:#666b63; --hero-accent:#78a91e;
+  --hero-accent-soft:#e8f4cf; --hero-line:#cfd1c9; --hero-orbit:rgba(120,169,30,.22);
+  --hero-chip:#e7e7e5; --hero-chip-ink:#292929; --hero-progress:#cfd1c9; --hero-secondary:#289d8c;
+}
+.app-shell.theme-ocean {
+  --hero-bg:#e9faf6; --hero-card:#ffffff; --hero-card-2:#d9f5ef;
+  --hero-ink:#102a32; --hero-muted:#5f7f80; --hero-accent:#159e91;
+  --hero-accent-soft:#d6f5ee; --hero-line:#b5e4da; --hero-orbit:rgba(21,158,145,.22);
+  --hero-chip:#d9f5ef; --hero-chip-ink:#164e63; --hero-progress:#b5e4da; --hero-secondary:#39aeca;
+}
+.app-shell .hero {
+  background:radial-gradient(ellipse at 78% 42%,color-mix(in srgb,var(--hero-accent) 8%,transparent),transparent 46%),var(--hero-bg);
+  transition:background .35s ease;
+}
+.app-shell .hero-circuit { color:var(--hero-line); transition:color .35s ease; }
+.app-shell .hero-asterisk-node { color:var(--hero-ink); background:var(--hero-card-2); border-color:var(--hero-line); }
+.app-shell .orbit { border-color:var(--hero-orbit); }
+.app-shell .orbit-two { border-color:color-mix(in srgb,var(--hero-secondary) 30%,transparent); }
+.app-shell .orbit-three { border-color:var(--hero-orbit); }
+.app-shell .document-preview {
+  color:var(--hero-ink); border-color:var(--hero-line);
+  background:linear-gradient(145deg,var(--hero-card),color-mix(in srgb,var(--hero-card) 82%,var(--hero-card-2)));
+  box-shadow:0 30px 90px color-mix(in srgb,var(--hero-ink) 12%,transparent),0 0 0 1px color-mix(in srgb,var(--hero-accent) 9%,transparent);
+}
+.app-shell .document-title,.app-shell .fake-heading { color:var(--hero-ink); }
+.app-shell .document-subtitle,.app-shell .preview-footer { color:var(--hero-muted); }
+.app-shell .mini-pdf-icon,.app-shell .insight-icon {
+  color:#fff; background:linear-gradient(145deg,var(--hero-accent),color-mix(in srgb,var(--hero-accent) 68%,var(--hero-ink)));
+}
+.app-shell .document-status { color:var(--hero-accent); }
+.app-shell .document-status span { background:var(--hero-accent); }
+.app-shell .document-divider { background:var(--hero-line); }
+.app-shell .fake-line { background:linear-gradient(90deg,var(--hero-accent-soft),color-mix(in srgb,var(--hero-secondary) 15%,var(--hero-card-2))); }
+.app-shell .insight-card { border-color:var(--hero-line); background:linear-gradient(120deg,var(--hero-card-2),var(--hero-accent-soft)); }
+.app-shell .insight-content strong { color:var(--hero-ink); }
+.app-shell .insight-content>span { color:var(--hero-muted); }
+.app-shell .insight-progress { background:var(--hero-progress); }
+.app-shell .insight-progress span { background:linear-gradient(90deg,var(--hero-accent),var(--hero-secondary)); }
+.app-shell .insight-star,.app-shell .chip-top,.app-shell .visual-spark { color:var(--hero-accent); }
+.app-shell .preview-footer svg,.app-shell .chip-check { color:var(--hero-secondary); }
+.app-shell .floating-chip { color:var(--hero-chip-ink); border-color:var(--hero-line); background:var(--hero-chip); box-shadow:0 12px 35px color-mix(in srgb,var(--hero-ink) 10%,transparent); }
+.app-shell .chip-bottom { color:var(--hero-chip-ink); }
