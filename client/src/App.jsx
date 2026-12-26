@@ -61,17 +61,15 @@ function AlienFigure({ alien, className = "" }) {
   };
   const frame = alienFrames[alien] ?? 0;
   return (
-    <span
-      className={`omni-alien-art ${className}`.trim()}
-      role="img"
-      aria-label={alien}
-      style={{
-        backgroundImage: `url("data:image/png;base64,${alienAtlas.trim()}")`,
-        backgroundSize: "1000% 100%",
-        backgroundPosition: `${(frame / 9) * 100}% center`,
-        backgroundRepeat: "no-repeat",
-      }}
-    />
+    <span className={`omni-alien-art ${className}`.trim()} role="img" aria-label={alien}>
+      <img
+        src={`data:image/png;base64,${alienAtlas.trim()}`}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        style={{ transform: `translateX(-${frame * 10}%)` }}
+      />
+    </span>
   );
 }
 
