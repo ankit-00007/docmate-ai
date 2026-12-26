@@ -45,6 +45,7 @@ const themeOptions = [
   { id: "cherry", name: "Cherry Noir", description: "Burgundy with rose accents", colors: ["#fff0f5", "#e75480", "#21121b"] },
   { id: "graphite", name: "Graphite Lime", description: "Minimal charcoal and lime", colors: ["#fafaf9", "#a3e635", "#171717"] },
   { id: "ocean", name: "Ocean Teal", description: "Deep teal and turquoise", colors: ["#f0fdfa", "#2dd4bf", "#102a32"] },
+  { id: "solar", name: "Solar Flare", description: "Golden amber with midnight ink", colors: ["#fff7df", "#f4a900", "#33220b"] },
 ];
 
 const tools = [
@@ -102,6 +103,45 @@ export default function App() {
     localStorage.setItem("docmate-reduce-motion", String(reduceMotion));
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
   }, [reduceMotion]);
+
+  function playOmniSound(kind = "activate") {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const audio = new AudioContextClass();
+      const now = audio.currentTime;
+      const master = audio.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.16, now + 0.025);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "activate" ? 0.72 : 0.42));
+      master.connect(audio.destination);
+
+      const notes = kind === "activate"
+        ? [{ f: 180, t: 0, d: 0.16, wave: "sawtooth" }, { f: 420, t: 0.11, d: 0.2, wave: "triangle" }, { f: 760, t: 0.25, d: 0.28, wave: "sine" }]
+        : kind === "select"
+        ? [{ f: 520, t: 0, d: 0.1, wave: "triangle" }, { f: 880, t: 0.07, d: 0.18, wave: "sine" }]
+        : [{ f: 620, t: 0, d: 0.12, wave: "triangle" }, { f: 260, t: 0.09, d: 0.2, wave: "sine" }];
+
+      notes.forEach(({ f, t, d, wave }) => {
+        const oscillator = audio.createOscillator();
+        const envelope = audio.createGain();
+        oscillator.type = wave;
+        oscillator.frequency.setValueAtTime(f, now + t);
+        oscillator.frequency.exponentialRampToValueAtTime(Math.max(80, f * 0.72), now + t + d);
+        envelope.gain.setValueAtTime(0.0001, now + t);
+        envelope.gain.exponentialRampToValueAtTime(0.7, now + t + 0.018);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+        oscillator.connect(envelope);
+        envelope.connect(master);
+        oscillator.start(now + t);
+        oscillator.stop(now + t + d + 0.02);
+      });
+
+      window.setTimeout(() => audio.close().catch(() => {}), 1000);
+    } catch (soundError) {
+      console.debug("Colour core sound unavailable:", soundError);
+    }
+  }
 
   const fileInput = useRef(null);
 
@@ -1121,7 +1161,7 @@ async function loadHistory() {
                         key={option.id}
                         className={`omni-theme-dot ${theme === option.id ? "is-active" : ""}`}
                         style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-112px) rotate(-${angle}deg)` }}
-                        onClick={() => { setTheme(option.id); setOmniOpen(false); }}
+                        onClick={() => { playOmniSound("select"); setTheme(option.id); setOmniOpen(false); }}
                         aria-label={`Select ${option.name} theme`}
                         aria-pressed={theme === option.id}
                         title={option.name}
@@ -1137,7 +1177,7 @@ async function loadHistory() {
                 <button
                   type="button"
                   className="omni-center"
-                  onClick={() => setOmniOpen((open) => !open)}
+                  onClick={() => { playOmniSound(omniOpen ? "close" : "activate"); setOmniOpen((open) => !open); }}
                   aria-expanded={omniOpen}
                   aria-label={omniOpen ? "Close colour selector" : "Open colour selector"}
                 >
